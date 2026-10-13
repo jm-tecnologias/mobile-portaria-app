@@ -23,6 +23,7 @@ import {
 
 
 import * as ImagePicker from 'expo-image-picker';
+import API_CONFIG from '../../config/api.config';
 
 
 // ==============================================================================
@@ -79,8 +80,6 @@ export default function EditProfileModal({
     onClose()
   };
 
-
-  const API_BASE_URL = 'http://127.0.0.1:8000';
 
   const handleChangePhoto = async () => {
     try {
@@ -162,7 +161,7 @@ export default function EditProfileModal({
 
       // 4. Fazer apenas um pedido à API
       const response = await fetch(
-        `${API_BASE_URL}/client/member/images/upload`,
+        `${API_CONFIG.BASE_URL}/client/member/images/upload`,
         {
           method: 'POST',
           headers: {
@@ -200,7 +199,7 @@ export default function EditProfileModal({
       }
 
       // 6. Obter a URL devolvida pelo FastAPI
-      const imageUrl = data.absolute_url ? data.absolute_url : data.url.startsWith('http') ? data.url : `${API_BASE_URL}${data.url}`;
+      const imageUrl = data.absolute_url ? data.absolute_url : data.url.startsWith('http') ? data.url :  `${API_CONFIG.BASE_URL}${data.url}`;
 
 
       // A URL que deve ser definida aqui nao é a absoluta nao
@@ -285,7 +284,7 @@ export default function EditProfileModal({
                 <View style={styles.photoContainer}>
                   {profile.profile_pic_url ? (
                     <Image
-                      source={{ uri: profile.profile_pic_url ? profile.profile_pic_url.startsWith('http') ? profile.profile_pic_url : API_BASE_URL+profile.profile_pic_url : ''}}
+                      source={{ uri: profile.profile_pic_url ? profile.profile_pic_url.startsWith('http') ? profile.profile_pic_url : API_CONFIG.BASE_URL+profile.profile_pic_url : ''}}
                       style={styles.photoImage}
                     />
                   ) : (

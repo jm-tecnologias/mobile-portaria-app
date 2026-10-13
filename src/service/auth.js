@@ -1,7 +1,7 @@
-const API_URL = 'http://127.0.0.1:8000'
+import API_CONFIG from '../config/api.config';
 export async function login(username, password){
     const response = await fetch(
-        `${API_URL}/client/auth/user/login`,
+        `${API_CONFIG.BASE_URL}/client/auth/user/login`,
         {
             method: 'POST',
             headers: {

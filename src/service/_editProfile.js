@@ -1,8 +1,8 @@
-const API_URL = 'http://127.0.0.1:8000'
+import API_CONFIG from '../config/api.config';
 
 export async function editProfile(token, params) {
     const response = await fetch(
-          `${API_URL}/client/member/update/profile/${token}`, {
+          `${API_CONFIG.BASE_URL}/client/member/update/profile/${token}`, {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
