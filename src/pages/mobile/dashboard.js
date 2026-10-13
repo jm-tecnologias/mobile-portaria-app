@@ -618,7 +618,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
           email: dataSet?.member?.email,
           building_name: dataSet?.building?.name,
           apartment: dataSet?.apartment?.number,
-          photo_url: dataSet?.member?.photo_url,
+          photo_url: dataSet?.member?.profile_pic_url,
         }}
         imageUri={dataSet?.member?.barcode_url}
       />
