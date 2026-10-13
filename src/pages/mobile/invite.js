@@ -26,6 +26,7 @@ import {
 import ResidentIDModal from './residentIDModal';
 import { fetchDashboard } from '../../service/_dashboard-events';
 import { createInvite } from '../../service/_invite-events';
+import InviteHistory from '../../components/InviteHistory';
 
 
 export default function InvitesScreen({ navigation, route }) {
@@ -345,7 +346,7 @@ export default function InvitesScreen({ navigation, route }) {
 
     // chamar loadDashboard()
     loadDashboard()
-// Reset Fields
+    // Reset Fields
     setVisitorName('')
     setVisitorPhone('');
     setDate('');
@@ -765,59 +766,10 @@ export default function InvitesScreen({ navigation, route }) {
             3. HISTÓRICO
             ===================================== */}
 
-        <View style={styles.card}>
-
-          <View style={styles.cardHeaderRow}>
-
-            <Text style={styles.historyTitle}>
-              HISTÓRICO DE CONVITES
-            </Text>
-
-            <Text style={styles.historyCount}>
-              {dataSet?.member?.visitors.length} convites
-            </Text>
-
-          </View>
-
-          <View style={styles.historyList}>
-            {dataSet?.member?.visitors.map(
-              (item, index) => (
-
-                <View
-                  key={item.id}
-                  style={[
-                    styles.historyItemRow,
-
-                    index < dataSet?.member?.visitors.length - 1
-                      ? styles.historyItemBorder
-                      : null,
-                  ]}
-                >
-                  <View style={styles.historyItemLeft}>
-
-                    <Text style={styles.historyVisitorName}>
-                      {item.name}
-                    </Text>
-
-                    <Text style={styles.historyDate}>
-                      {item.visitor_date} / {item.visitor_time}
-                    </Text>
-
-                  </View>
-
-
-                  {renderStatusBadge(
-                    item.status
-                  )}
-
-                </View>
-
-              )
-            )}
-
-          </View>
-
-        </View>
+        <InviteHistory
+          visitors={dataSet?.member?.visitors ?? []}
+          renderStatusBadge={renderStatusBadge}
+        />
 
       </ScrollView>
 
