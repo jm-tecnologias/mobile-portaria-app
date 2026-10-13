@@ -5,7 +5,6 @@ import LoginScreen from "./src/pages/mobile/login";
 import InvitesScreen from "./src/pages/mobile/invite";
 import ResidentDashboardScreen from "./src/pages/mobile/dashboard";
 import ShareInviteScreen from "./src/pages/mobile/shareinvite";
-// import EditProfileModal from "./src/pages/mobile/editProfileModal";
 import CancelInviteModal from "./src/pages/mobile/cancelInviteModal";
 
 const Stack = createNativeStackNavigator();

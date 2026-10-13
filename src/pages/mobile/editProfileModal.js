@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 import {
   StyleSheet,
@@ -9,6 +9,9 @@ import {
   Modal,
   Image,
   TouchableWithoutFeedback,
+  Alert,
+  ActivityIndicator,
+  Platform,
 } from 'react-native';
 
 import {
@@ -19,42 +22,210 @@ import {
 } from 'lucide-react-native';
 
 
+import * as ImagePicker from 'expo-image-picker';
+
+
 // ==============================================================================
 // 1. MODAL EDITAR MORADOR
 // ==============================================================================
 
-export default function EditProfileModal  ({
+export default function EditProfileModal({
   visible,
   profile,
   onClose,
   onSave,
 }) {
-  
-  if(!profile){
+
+  if (!profile) {
     return null
   }
 
   const [docId, setDocId] = useState('');
   const [nome, setNome] = useState('');
   const [apelido, setApelido] = useState('');
-  const [telefone, setTelefone] = useState('');
-  const [url_photo, setUrlPhoto] = useState('');
+  const [phone, setTelefone] = useState('');
   const [email, setEmail] = useState('');
+
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [profile_pic_url, setUrlPhoto] = useState('');
+
+  useEffect(() => {
+    if (profile) {
+      setTelefone(profile.phone ?? '')
+      setEmail(profile.email ?? '')
+      setUrlPhoto(profile.profile_pic_url ?? '')
+    }
+  }, [profile, visible])
 
 
   const handleSave = () => {
+    if (uploadingPhoto) {
+      Alert.alert(
+        'Aguarda',
+        'Espera que o upload da fotografia termine.'
+      );
+      return;
+    }
 
-    const data = {
-      telefone,
+    const residentProfileData = {
+      phone,
       email,
-      url_photo,
+      profile_pic_url,
     };
 
     if (onSave) {
-      onSave(data);
+      onSave(residentProfileData);
     }
-    console.log('Teste')
+    onClose()
   };
+
+
+  const API_BASE_URL = 'http://127.0.0.1:8000';
+
+  const handleChangePhoto = async () => {
+    try {
+      // 1. Abrir a galeria
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+
+      if (result.canceled || !result.assets?.length) {
+        console.log('Selecção de imagem cancelada.');
+        return;
+      }
+
+      const asset = result.assets[0];
+
+      // 2. Identificar o formato
+      const mimeType =
+        asset.mimeType ||
+        (asset.fileName?.toLowerCase().endsWith('.png')
+          ? 'image/png'
+          : 'image/jpeg');
+
+      if (!['image/jpeg', 'image/png'].includes(mimeType)) {
+        Alert.alert('Formato inválido', 'Selecciona JPG ou PNG.');
+        return;
+      }
+
+      if (asset.fileSize && asset.fileSize > 12 * 1024 * 1024) {
+        Alert.alert(
+          'Imagem demasiado grande',
+          'A imagem não pode exceder 12 MB.'
+        );
+        return;
+      }
+
+      // 3. Preparar o multipart/form-data
+      const formData = new FormData();
+
+      if (Platform.OS === 'web') {
+        // Expo Web: converter a URI blob num ficheiro real
+        const imageResponse = await fetch(asset.uri);
+        const imageBlob = await imageResponse.blob();
+
+        const fileName =
+          asset.fileName ||
+          `profile_${Date.now()}.${mimeType === 'image/png' ? 'png' : 'jpg'
+          }`;
+
+        const imageFile = new File(
+          [imageBlob],
+          fileName,
+          { type: mimeType }
+        );
+
+        formData.append('file', imageFile);
+      } else {
+        // Android/iOS
+        formData.append('file', {
+          uri: asset.uri,
+          name:
+            asset.fileName ||
+            `profile_${Date.now()}.${mimeType === 'image/png' ? 'png' : 'jpg'
+            }`,
+          type: mimeType,
+        });
+      }
+
+
+      setUploadingPhoto(true);
+
+      // console.log('A enviar imagem...');
+      // console.log('URI:', asset.uri);
+      // console.log('Nome:', asset.fileName);
+      // console.log('MIME:', mimeType);
+      // console.log('Tamanho:', asset.fileSize);
+
+      // 4. Fazer apenas um pedido à API
+      const response = await fetch(
+        `${API_BASE_URL}/client/member/images/upload`,
+        {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+          },
+          body: formData,
+        }
+      );
+
+
+      // 5. Ler e registar a resposta
+      const responseText = await response.text();
+
+      // console.log('Status HTTP:', response.status);
+      // Aqui tenho a resposta da API com os dados necessarios
+      // console.log('Resposta FastAPI:', responseText);
+
+      let data;
+
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        throw new Error(
+          `A API devolveu uma resposta inválida. HTTP ${response.status}.`
+        );
+      }
+
+      if (!response.ok) {
+        const detail =
+          typeof data.detail === 'string'
+            ? data.detail
+            : JSON.stringify(data.detail || data);
+
+        throw new Error(detail);
+      }
+
+      // 6. Obter a URL devolvida pelo FastAPI
+      const imageUrl = data.absolute_url ? data.absolute_url : data.url.startsWith('http') ? data.url : `${API_BASE_URL}${data.url}`;
+
+
+      // A URL que deve ser definida aqui nao é a absoluta nao
+      setUrlPhoto(data.url);
+
+      // console.log('URL da imagem:', data.url);
+
+      Alert.alert(
+        'Sucesso',
+        'Fotografia carregada. Guarda as alterações para actualizar o perfil.'
+      );
+
+    } catch (error) {
+      console.error('Erro no upload:', error);
+
+      Alert.alert(
+        'Erro no upload',
+        error.message || 'Não foi possível enviar a fotografia.'
+      );
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+
 
 
   return (
@@ -111,58 +282,51 @@ export default function EditProfileModal  ({
 
               {/* FOTO DE PERFIL */}
               <View style={styles.photoUploadRow}>
-
                 <View style={styles.photoContainer}>
-                  {profile.photo_url ? (
+                  {profile.profile_pic_url ? (
                     <Image
-                      source={{
-                        uri: profile.photo_url
-                      }}
-                      value={profile.photo_url}
-                      onChangeText={setUrlPhoto}
+                      source={{ uri: profile.profile_pic_url ? profile.profile_pic_url.startsWith('http') ? profile.profile_pic_url : API_BASE_URL+profile.profile_pic_url : ''}}
                       style={styles.photoImage}
                     />
                   ) : (
-                    <User
-                      size={64}
-                      color="#64748b"
-                    />
+                    <User size={64} color="#64748b" />
                   )}
+
                   <View style={styles.cameraIconBadge}>
-
-                    <Camera
-                      size={10}
-                      color="#ffffff"
-                    />
-
+                    <Camera size={10} color="#ffffff" />
                   </View>
-
                 </View>
 
-
                 <View style={styles.photoDetails}>
-
                   <Text style={styles.photoLabel}>
                     Foto de perfil
                   </Text>
 
                   <TouchableOpacity
                     activeOpacity={0.7}
+                    onPress={handleChangePhoto}
+                    disabled={uploadingPhoto}
                   >
-
-                    <Text style={styles.changePhotoText}>
-                      Alterar fotografia
-                    </Text>
-
+                    {uploadingPhoto ? (
+                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <ActivityIndicator size="small" color="#2563eb" />
+                        <Text style={styles.changePhotoText}>
+                          {' '}A enviar fotografia...
+                        </Text>
+                      </View>
+                    ) : (
+                      <Text style={styles.changePhotoText}>
+                        Alterar fotografia
+                      </Text>
+                    )}
                   </TouchableOpacity>
 
                   <Text style={styles.photoHint}>
-                    JPG, PNG até 5MB
+                    JPG ou PNG até 12 MB
                   </Text>
-
                 </View>
-
               </View>
+
 
 
               {/* FORMULÁRIO */}
@@ -174,7 +338,7 @@ export default function EditProfileModal  ({
                   <Text style={styles.fieldLabel}>
                     DOC.-ID (IDENTIFICAÇÃO)
                   </Text>
-        
+
                   <TextInput style={styles.textInput}
                     value={profile.doc_id}
                   />
@@ -196,8 +360,8 @@ export default function EditProfileModal  ({
                     </Text>
 
                     <TextInput style={styles.textInput}
-                    value={profile.name}
-                  />
+                      value={profile.name}
+                    />
 
                   </View>
 
@@ -214,8 +378,8 @@ export default function EditProfileModal  ({
                     </Text>
 
                     <TextInput style={styles.textInput}
-                    value={profile.surname}
-                  />
+                      value={profile.surname}
+                    />
 
                   </View>
 
@@ -231,10 +395,11 @@ export default function EditProfileModal  ({
 
                   <TextInput
                     style={styles.textInput}
-                    value={profile.phone}
+                    value={phone}
                     onChangeText={setTelefone}
                     keyboardType="phone-pad"
                     placeholder="Telefone"
+                    returnKeyType="next"
                   />
 
                 </View>
@@ -249,12 +414,13 @@ export default function EditProfileModal  ({
 
                   <TextInput
                     style={styles.textInput}
-                    value={profile.email}
+                    value={email}
                     onChangeText={setEmail}
                     keyboardType="email-address"
                     autoCapitalize="none"
                     autoCorrect={false}
                     placeholder="E-mail"
+                    returnKeyType="next"
                   />
 
                 </View>

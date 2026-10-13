@@ -24,6 +24,7 @@ import {
 import EditProfileModal from './editProfileModal';
 import ResidentIDModal from './residentIDModal';
 import { fetchDashboard } from '../../service/_dashboard-events';
+import { editProfile } from '../../service/_editProfile';
 
 export default function ResidentDashboardScreen({ navigation, route }) {
   const [editProfileVisible, setEditProfileVisible] = useState(false)
@@ -146,9 +147,19 @@ export default function ResidentDashboardScreen({ navigation, route }) {
   };
 
 
-  const handleSaveProfile = () => {
-    console.log('Funcao por ser implementada: ')
-  }
+  const handleSaveProfile = async (residentProfileData) => {
+  const {
+    phone,
+    email,
+    url_photo,
+  } = residentProfileData;
+
+  const residentData = await editProfile(token.access_token, residentProfileData)
+  // console.log('Telefone:', telefone);
+  // console.log('Email:', email);
+  // console.log('URL da fotografia:', url_photo);
+  // console.log('Dados recebidos:', residentData);
+}
 
   const handleOpenID = () => {
     setIdModalVisible(true);
@@ -213,11 +224,9 @@ export default function ResidentDashboardScreen({ navigation, route }) {
           <View style={styles.profileHeaderRow}>
 
             <View style={styles.avatarContainer}>
-
               <Image
                 source={{
-                  uri:
-                    'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200',
+                  uri: dataSet?.member?.profile_pic_url,
                 }}
                 style={styles.avatarImage}
               />
@@ -594,7 +603,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
           doc_id: dataSet?.member?.doc_id,
           phone: dataSet?.member?.phone,
           email: dataSet?.member?.email,
-          photo_url: dataSet?.member?.photo_url,
+          profile_pic_url: dataSet?.member?.profile_pic_url,
         }}
       />
 
