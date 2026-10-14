@@ -153,17 +153,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
 
 
   const handleSaveProfile = async (residentProfileData) => {
-  const {
-    phone,
-    email,
-    profile_pic_url,
-  } = residentProfileData;
-
-  const residentData = await editProfile(token.access_token, residentProfileData)
-  // console.log('Telefone:', telefone);
-  // console.log('Email:', email);
-  // console.log('URL da fotografia:', profile_pic_url);
-  // console.log('Dados recebidos:', residentData);
+    const residentData = await editProfile(token.access_token, residentProfileData)
 }
 
   const handleOpenID = () => {

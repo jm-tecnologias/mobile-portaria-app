@@ -46,32 +46,6 @@ export default function LoginScreen({ navigation, route }) {
       return;
     }
 
-    /*
-     * Neste momento estamos apenas
-     * simulando o login.
-     *
-     * Posteriormente vamos substituir
-     * esta parte pela chamada à API FastAPI.
-     * try {
-      const data = await login(username, password);
-
-      console.log('Login realizado:', data);
-
-      navigation.replace('ResidentDashboardScreen');
-
-    } catch (error) {
-
-      console.error('Erro no login:', error);
-
-      Alert.alert(
-        'Erro de autenticação',
-        error.message || 'Nome de utilizador ou palavra-passe inválidos.'
-      );
-    }
-
-    navigation.replace('ResidentDashboardScreen');
-  };
-     */
     const data = await login(username, password)
 
     navigation.replace('ResidentDashboardScreen', {
