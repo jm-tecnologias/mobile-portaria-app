@@ -24,9 +24,11 @@ import {
   Clock,
 } from 'lucide-react-native';
 import ResidentIDModal from './residentIDModal';
-import { fetchDashboard } from '../../service/_dashboard-events';
-import { createInvite } from '../../service/_invite-events';
-import InviteHistory from '../../components/InviteHistory';
+import { fetchDashboard } from '../service/_dashboard-events';
+import { createInvite } from '../service/_invite-events';
+import InviteHistory from '../components/InviteHistory';
+
+import API_CONFIG from '../config/api.config';
 
 
 export default function InvitesScreen({ navigation, route }) {
@@ -419,6 +421,32 @@ export default function InvitesScreen({ navigation, route }) {
       ...navigationParams
     });
   };
+
+
+  const getProfileImageUrl = (url) => {
+      if (!url) return null;
+  
+      // Mantém URLs absolutos, se já estiverem configurados.
+      if (url.startsWith('http://') || url.startsWith('https://')) {
+        // Corrige URLs locais quando o backend devolve localhost.
+        if (
+          url.startsWith('http://127.0.0.1:8000') ||
+          url.startsWith('http://localhost:8000')
+        ) {
+          return url.replace(
+            /^http:\/\/(127\.0\.0\.1|localhost):8000/,
+            API_CONFIG.BASE_URL
+          );
+        }
+  
+        return url;
+      }
+  
+      return `${API_CONFIG.BASE_URL}/${url.replace(/^\/+/, '')}`;
+    };
+  
+    const imageURL_pic = getProfileImageUrl(dataSet?.member?.profile_pic_url);
+    const imageURL_QRCode = getProfileImageUrl(dataSet?.member?.barcode_url);
 
 
 
@@ -854,9 +882,9 @@ export default function InvitesScreen({ navigation, route }) {
           email: dataSet?.member?.email,
           building_name: dataSet?.building?.name,
           apartment: dataSet?.apartment?.number,
-          photo_url: dataSet?.member?.photo_url,
+          profile_pic_url: imageURL_pic,
         }}
-        imageUri={dataSet?.member?.barcode_url}
+        imageUri= {imageURL_QRCode}
       />
 
     </SafeAreaView>

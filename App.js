@@ -1,11 +1,11 @@
 import { StatusBar } from "expo-status-bar";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import LoginScreen from "./src/pages/mobile/login";
-import InvitesScreen from "./src/pages/mobile/invite";
-import ResidentDashboardScreen from "./src/pages/mobile/dashboard";
-import ShareInviteScreen from "./src/pages/mobile/shareinvite";
-import CancelInviteModal from "./src/pages/mobile/cancelInviteModal";
+import LoginScreen from "./src/pages/login";
+import ResidentDashboardScreen from "./src/pages/dashboard";
+import InvitesScreen from "./src/pages/invite";
+import ShareInviteScreen from "./src/pages/shareinvite";
+import CancelInviteModal from "./src/pages/cancelInviteModal";
 
 const Stack = createNativeStackNavigator();
 
@@ -25,7 +25,6 @@ const App = () => {
         <Stack.Screen name="InvitesScreen" component={InvitesScreen} />
         <Stack.Screen name="ShareInviteScreen" component={ShareInviteScreen} />
         <Stack.Screen name="CancelInviteModal" component={CancelInviteModal} />
-        {/* <Stack.Screen name="EditProfileModal" component={EditProfileModal} /> */}
       </Stack.Navigator>
     </NavigationContainer>
   );

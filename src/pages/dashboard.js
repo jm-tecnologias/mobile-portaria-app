@@ -23,8 +23,10 @@ import {
 } from 'lucide-react-native';
 import EditProfileModal from './editProfileModal';
 import ResidentIDModal from './residentIDModal';
-import { fetchDashboard } from '../../service/_dashboard-events';
-import { editProfile } from '../../service/_editProfile';
+import { fetchDashboard } from '../service/_dashboard-events';
+import { editProfile } from '../service/_editProfile';
+
+import API_CONFIG from '../config/api.config';
 
 export default function ResidentDashboardScreen({ navigation, route }) {
   const [editProfileVisible, setEditProfileVisible] = useState(false)
@@ -61,6 +63,36 @@ export default function ResidentDashboardScreen({ navigation, route }) {
       setLoading(false);
     }
   };
+
+
+
+
+
+
+  const getProfileImageUrl = (url) => {
+      if (!url) return null;
+  
+      // Mantém URLs absolutos, se já estiverem configurados.
+      if (url.startsWith('http://') || url.startsWith('https://')) {
+        // Corrige URLs locais quando o backend devolve localhost.
+        if (
+          url.startsWith('http://127.0.0.1:8000') ||
+          url.startsWith('http://localhost:8000')
+        ) {
+          return url.replace(
+            /^http:\/\/(127\.0\.0\.1|localhost):8000/,
+            API_CONFIG.BASE_URL
+          );
+        }
+  
+        return url;
+      }
+  
+      return `${API_CONFIG.BASE_URL}/${url.replace(/^\/+/, '')}`;
+    };
+  
+    const imageURL_pic = getProfileImageUrl(dataSet?.member?.profile_pic_url);
+    const imageURL_QRCode = getProfileImageUrl(dataSet?.member?.barcode_url);
 
 
   // =========================================================
@@ -151,13 +183,13 @@ export default function ResidentDashboardScreen({ navigation, route }) {
   const {
     phone,
     email,
-    url_photo,
+    profile_pic_url,
   } = residentProfileData;
 
   const residentData = await editProfile(token.access_token, residentProfileData)
   // console.log('Telefone:', telefone);
   // console.log('Email:', email);
-  // console.log('URL da fotografia:', url_photo);
+  // console.log('URL da fotografia:', profile_pic_url);
   // console.log('Dados recebidos:', residentData);
 }
 
@@ -222,11 +254,10 @@ export default function ResidentDashboardScreen({ navigation, route }) {
         <View style={styles.card}>
 
           <View style={styles.profileHeaderRow}>
-
             <View style={styles.avatarContainer}>
               <Image
                 source={{
-                  uri: dataSet?.member?.profile_pic_url,
+                  uri: imageURL_pic,
                 }}
                 style={styles.avatarImage}
               />
@@ -603,7 +634,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
           doc_id: dataSet?.member?.doc_id,
           phone: dataSet?.member?.phone,
           email: dataSet?.member?.email,
-          profile_pic_url: dataSet?.member?.profile_pic_url,
+          profile_pic_url: imageURL_pic,
         }}
       />
 
@@ -618,9 +649,9 @@ export default function ResidentDashboardScreen({ navigation, route }) {
           email: dataSet?.member?.email,
           building_name: dataSet?.building?.name,
           apartment: dataSet?.apartment?.number,
-          photo_url: dataSet?.member?.profile_pic_url,
+          profile_pic_url: imageURL_pic,
         }}
-        imageUri={dataSet?.member?.barcode_url}
+        imageUri= {imageURL_QRCode}
       />
 
     </SafeAreaView>

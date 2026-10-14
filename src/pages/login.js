@@ -18,7 +18,7 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react-native';
-import { login } from '../../service/auth';
+import { login } from '../service/auth';
 
 export default function LoginScreen({ navigation, route }) {
 

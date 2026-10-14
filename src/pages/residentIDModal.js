@@ -76,11 +76,11 @@ export default function ResidentIDModal({
 
                                 <View style={styles.photoContainer}>
 
-                                    {resident.photo_url ? (
+                                    {resident.profile_pic_url ? (
 
                                         <Image
                                             source={{
-                                                uri: resident.photo_url
+                                                uri: resident.profile_pic_url
                                             }}
                                             style={styles.photo}
                                         />

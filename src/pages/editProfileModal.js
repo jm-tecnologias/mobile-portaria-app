@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
 import {
   StyleSheet,
@@ -23,7 +23,8 @@ import {
 
 
 import * as ImagePicker from 'expo-image-picker';
-import API_CONFIG from '../../config/api.config';
+import { File } from 'expo-file-system';
+import API_CONFIG from '../config/api.config';
 
 
 // ==============================================================================
@@ -41,14 +42,12 @@ export default function EditProfileModal({
     return null
   }
 
-  const [docId, setDocId] = useState('');
-  const [nome, setNome] = useState('');
-  const [apelido, setApelido] = useState('');
+
   const [phone, setTelefone] = useState('');
   const [email, setEmail] = useState('');
-
-  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [profile_pic_url, setUrlPhoto] = useState('');
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  
 
   useEffect(() => {
     if (profile) {
@@ -81,9 +80,11 @@ export default function EditProfileModal({
   };
 
 
+
   const handleChangePhoto = async () => {
+    setUploadingPhoto(true);
+
     try {
-      // 1. Abrir a galeria
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
         allowsEditing: true,
@@ -92,13 +93,11 @@ export default function EditProfileModal({
       });
 
       if (result.canceled || !result.assets?.length) {
-        console.log('Selecção de imagem cancelada.');
         return;
       }
 
       const asset = result.assets[0];
 
-      // 2. Identificar o formato
       const mimeType =
         asset.mimeType ||
         (asset.fileName?.toLowerCase().endsWith('.png')
@@ -118,20 +117,23 @@ export default function EditProfileModal({
         return;
       }
 
-      // 3. Preparar o multipart/form-data
+      const fileName =
+        asset.fileName ||
+        `profile_${Date.now()}.${mimeType === 'image/png' ? 'png' : 'jpg'
+        }`;
+
       const formData = new FormData();
 
       if (Platform.OS === 'web') {
-        // Expo Web: converter a URI blob num ficheiro real
         const imageResponse = await fetch(asset.uri);
+
+        if (!imageResponse.ok) {
+          throw new Error('Não foi possível ler a imagem seleccionada.');
+        }
+
         const imageBlob = await imageResponse.blob();
 
-        const fileName =
-          asset.fileName ||
-          `profile_${Date.now()}.${mimeType === 'image/png' ? 'png' : 'jpg'
-          }`;
-
-        const imageFile = new File(
+        const imageFile = new globalThis.File(
           [imageBlob],
           fileName,
           { type: mimeType }
@@ -139,27 +141,12 @@ export default function EditProfileModal({
 
         formData.append('file', imageFile);
       } else {
-        // Android/iOS
-        formData.append('file', {
-          uri: asset.uri,
-          name:
-            asset.fileName ||
-            `profile_${Date.now()}.${mimeType === 'image/png' ? 'png' : 'jpg'
-            }`,
-          type: mimeType,
-        });
+        // Android / iOS: utilizar o ficheiro do Expo.
+        const imageFile = new File(asset.uri);
+
+        formData.append('file', imageFile, fileName);
       }
-
-
-      setUploadingPhoto(true);
-
-      // console.log('A enviar imagem...');
-      // console.log('URI:', asset.uri);
-      // console.log('Nome:', asset.fileName);
-      // console.log('MIME:', mimeType);
-      // console.log('Tamanho:', asset.fileSize);
-
-      // 4. Fazer apenas um pedido à API
+// ============= Criacar funcao no service _editProfile.js ==================
       const response = await fetch(
         `${API_CONFIG.BASE_URL}/client/member/images/upload`,
         {
@@ -171,13 +158,7 @@ export default function EditProfileModal({
         }
       );
 
-
-      // 5. Ler e registar a resposta
       const responseText = await response.text();
-
-      // console.log('Status HTTP:', response.status);
-      // Aqui tenho a resposta da API com os dados necessarios
-      // console.log('Resposta FastAPI:', responseText);
 
       let data;
 
@@ -185,33 +166,30 @@ export default function EditProfileModal({
         data = JSON.parse(responseText);
       } catch {
         throw new Error(
-          `A API devolveu uma resposta inválida. HTTP ${response.status}.`
+          `Resposta inválida da API. HTTP ${response.status}.`
         );
       }
 
       if (!response.ok) {
-        const detail =
+        throw new Error(
           typeof data.detail === 'string'
             ? data.detail
-            : JSON.stringify(data.detail || data);
-
-        throw new Error(detail);
+            : JSON.stringify(data.detail || data)
+        );
       }
 
-      // 6. Obter a URL devolvida pelo FastAPI
-      const imageUrl = data.absolute_url ? data.absolute_url : data.url.startsWith('http') ? data.url :  `${API_CONFIG.BASE_URL}${data.url}`;
-
-
-      // A URL que deve ser definida aqui nao é a absoluta nao
+      if (!data.url) {
+        throw new Error(
+          'O servidor não devolveu o URL da fotografia.'
+        );
+      }
+// =============================================
       setUrlPhoto(data.url);
-
-      // console.log('URL da imagem:', data.url);
 
       Alert.alert(
         'Sucesso',
         'Fotografia carregada. Guarda as alterações para actualizar o perfil.'
       );
-
     } catch (error) {
       console.error('Erro no upload:', error);
 
@@ -223,7 +201,6 @@ export default function EditProfileModal({
       setUploadingPhoto(false);
     }
   };
-
 
 
 
@@ -282,10 +259,26 @@ export default function EditProfileModal({
               {/* FOTO DE PERFIL */}
               <View style={styles.photoUploadRow}>
                 <View style={styles.photoContainer}>
+
+
                   {profile.profile_pic_url ? (
                     <Image
-                      source={{ uri: profile.profile_pic_url ? profile.profile_pic_url.startsWith('http') ? profile.profile_pic_url : API_CONFIG.BASE_URL+profile.profile_pic_url : ''}}
+                      source={{
+                        uri: profile_pic_url.startsWith('http')
+                          ? profile_pic_url
+                          : `${API_CONFIG.BASE_URL}${profile_pic_url}`,
+                      }}
                       style={styles.photoImage}
+                      resizeMode="cover"
+                      onError={(event) => {
+                        console.error(
+                          'Erro ao carregar imagem:',
+                          event.nativeEvent.error
+                        );
+                      }}
+                      onLoad={() => {
+                        console.log('Imagem carregada com sucesso');
+                      }}
                     />
                   ) : (
                     <User size={64} color="#64748b" />

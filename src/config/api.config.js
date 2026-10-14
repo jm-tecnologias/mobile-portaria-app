@@ -1,6 +1,6 @@
 
 const API_CONFIG = {
-  BASE_URL: 'http://127.0.0.1:8000',
+  BASE_URL: 'http://192.168.1.100:80',
 
   TIMEOUT: 15000,
 
