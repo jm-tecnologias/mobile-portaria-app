@@ -148,7 +148,7 @@ export default function EditProfileModal({
       }
 // ============= Criacar funcao no service _editProfile.js ==================
       const response = await fetch(
-        `${API_CONFIG.BASE_URL}/client/member/images/upload`,
+        `${API_CONFIG.BASE_URL}/api/member/images/upload?database_name=client`,
         {
           method: 'POST',
           headers: {

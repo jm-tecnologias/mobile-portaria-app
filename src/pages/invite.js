@@ -23,19 +23,19 @@ import {
   Calendar,
   Clock,
 } from 'lucide-react-native';
+
 import ResidentIDModal from './residentIDModal';
-import { fetchDashboard } from '../service/_dashboard-events';
+import { fetchDashboard } from '../service/_member-events';
 import { createInvite } from '../service/_invite-events';
 import InviteHistory from '../components/InviteHistory';
-
-import { getProfileImageUrl } from '../config/api.config';
 
 
 export default function InvitesScreen({ navigation, route }) {
   const [idModalVisible, setIdModalVisible] = useState(false);
-  const { token } = route.params ?? {}
+  const { loginData, memberData, apartmentData, buildingData } = route.params ?? {}
   const navigationParams = {
-    token
+    loginData,
+
   }
 
   const [dataSet, setDataSet] = useState(null);
@@ -49,9 +49,9 @@ export default function InvitesScreen({ navigation, route }) {
   const [visitorTime, setTime] = useState('');
   const [description, setDescription] = useState('');
 
-  useEffect(() => {
-    loadDashboard()
-  }, []);
+  // useEffect(() => {
+  //   loadDashboard()
+  // }, []);
 
   const loadDashboard = async () => {
     try {
@@ -73,78 +73,77 @@ export default function InvitesScreen({ navigation, route }) {
 
 
 
-
   // =========================================================
   // LOADING
   // =========================================================
 
-  if (loading) {
+  // if (loading) {
 
-    return (
-      <SafeAreaView style={styles.safeArea}>
+  //   return (
+  //     <SafeAreaView style={styles.safeArea}>
 
-        <View style={styles.centerContainer}>
+  //       <View style={styles.centerContainer}>
 
-          <Text style={styles.loadingText}>
-            A carregar dados...
-          </Text>
+  //         <Text style={styles.loadingText}>
+  //           A carregar dados...
+  //         </Text>
 
-        </View>
+  //       </View>
 
-      </SafeAreaView>
-    );
+  //     </SafeAreaView>
+  //   );
 
-  }
+  // }
 
 
   // =========================================================
   // ERRO
   // =========================================================
 
-  if (error) {
+  // if (error) {
 
-    return (
-      <SafeAreaView style={styles.safeArea}>
+  //   return (
+  //     <SafeAreaView style={styles.safeArea}>
 
-        <View style={styles.centerContainer}>
+  //       <View style={styles.centerContainer}>
 
-          <Text style={styles.errorTitle}>
-            Erro ao carregar o painel
-          </Text>
+  //         <Text style={styles.errorTitle}>
+  //           Erro ao carregar o painel
+  //         </Text>
 
-          <Text style={styles.errorText}>
-            {error}
-          </Text>
+  //         <Text style={styles.errorText}>
+  //           {error}
+  //         </Text>
 
-        </View>
+  //       </View>
 
-      </SafeAreaView>
-    );
+  //     </SafeAreaView>
+  //   );
 
-  }
+  // }
 
 
   // =========================================================
   // SEM DADOS
   // =========================================================
 
-  if (!dataSet) {
+  // if (!dataSet) {
 
-    return (
-      <SafeAreaView style={styles.safeArea}>
+  //   return (
+  //     <SafeAreaView style={styles.safeArea}>
 
-        <View style={styles.centerContainer}>
+  //       <View style={styles.centerContainer}>
 
-          <Text>
-            Nenhum dado encontrado.
-          </Text>
+  //         <Text>
+  //           Nenhum dado encontrado.
+  //         </Text>
 
-        </View>
+  //       </View>
 
-      </SafeAreaView>
-    );
+  //     </SafeAreaView>
+  //   );
 
-  }
+  // }
 
 
   // =========================================================
@@ -339,7 +338,7 @@ export default function InvitesScreen({ navigation, route }) {
       description: description
     }
 
-    const data = createInvite(conviteData)
+    const data = createInvite(loginData, conviteData)
 
     Alert.alert(
       'Convite Emitido',
@@ -421,11 +420,6 @@ export default function InvitesScreen({ navigation, route }) {
       ...navigationParams
     });
   };
-  
-    const imageURL_pic = getProfileImageUrl(dataSet?.member?.profile_pic_url);
-    const imageURL_QRCode = getProfileImageUrl(dataSet?.member?.barcode_url);
-
-
 
   return (
 
@@ -549,7 +543,6 @@ export default function InvitesScreen({ navigation, route }) {
 
           </View>
 
-
           {/* Data + Hora */}
           <View style={styles.twoColumnRow}>
 
@@ -576,7 +569,6 @@ export default function InvitesScreen({ navigation, route }) {
                   value={visitorDate}
                   onChangeText={setDate}
                   keyboardType='default'
-
                 />
 
                 <Calendar
@@ -584,7 +576,6 @@ export default function InvitesScreen({ navigation, route }) {
                   color="#64748b"
                   style={styles.inputIcon}
                 />
-
               </View>
 
             </View>
@@ -625,7 +616,6 @@ export default function InvitesScreen({ navigation, route }) {
               </View>
 
             </View>
-
           </View>
 
 
@@ -785,26 +775,6 @@ export default function InvitesScreen({ navigation, route }) {
 
       <View style={styles.bottomNav}>
 
-        {/* Início */}
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={goToHome}
-          activeOpacity={0.7}
-        >
-
-          <Building2
-            size={20}
-            color="#64748b"
-            strokeWidth={1.8}
-          />
-
-          <Text style={styles.navText}>
-            Início
-          </Text>
-
-        </TouchableOpacity>
-
-
         {/* Convites */}
         <TouchableOpacity
           style={styles.navItem}
@@ -827,6 +797,28 @@ export default function InvitesScreen({ navigation, route }) {
           </Text>
 
         </TouchableOpacity>
+
+        {/* Início */}
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={goToHome}
+          activeOpacity={0.7}
+        >
+
+          <Building2
+            size={20}
+            color="#64748b"
+            strokeWidth={1.8}
+          />
+
+          <Text style={styles.navText}>
+            Início
+          </Text>
+
+        </TouchableOpacity>
+
+
+
 
 
         <TouchableOpacity
@@ -852,16 +844,16 @@ export default function InvitesScreen({ navigation, route }) {
         visible={idModalVisible}
         onClose={handleCloseID}
         resident={{
-          name: dataSet?.member?.name,
-          surname: dataSet?.member?.surname,
-          doc_id: dataSet?.member?.doc_id,
-          phone: dataSet?.member?.phone,
-          email: dataSet?.member?.email,
-          building_name: dataSet?.building?.name,
-          apartment: dataSet?.apartment?.number,
-          profile_pic_url: imageURL_pic,
+          name: memberData?.name,
+          surname: memberData?.surname,
+          doc_id: memberData?.doc_id,
+          phone: memberData?.phone,
+          email: memberData?.email,
+          building_name: buildingData?.name,
+          apartment: apartmentData?.number,
+          profile_pic_url: memberData?.profile_pic_url,
         }}
-        imageUri= {imageURL_QRCode}
+        imageUri={memberData?.qrcode_url}
       />
 
     </SafeAreaView>

@@ -1,26 +1,32 @@
 
 const API_ENDPOINTS = {
   AUTH: {
-    LOGIN: '/client/auth/user/login',
+    LOGIN: '/master/auth/user/login',
   },
 
   DASHBOARD: {
     RESIDENT: '/client/member/dashboard/get/',
   },
 
-  INVITES: {
-    CREATE: '/visitor/register',
-    LIST: '/visitor/find-all',
-    DETAIL: (id) => `/visitor/${id}`,
-    UPDATE: (id) => `/visitor/update/${id}`,
-    DELETE: (id) => `/visitor/delete/${id}`,
+
+
+  MASTER: {
+    BUILDING: {
+      GET: (id) => `/master/building/get/${id}`
+    },
+  },
+
+  BUILDING: {
+    APARTMENT: {
+      GET: (id) => `/api/apartment/get-apartment/${id}?database_name=building`
+    },
   },
 
   CLIENTS: {
-    REGISTER: '/client/register',
-    LIST: '/client/find-all',
-    DETAIL: (id) => `/client/${id}`,
-    UPDATE: (id) => `/client/update/${id}`,
+    // REGISTER: '/client/register',
+    MEMBER: {
+      GET: (id) => `/api/member/get-member/${id}?database_name=client`
+    }
   },
 };
 

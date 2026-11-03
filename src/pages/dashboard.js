@@ -23,23 +23,31 @@ import {
 } from 'lucide-react-native';
 import EditProfileModal from './editProfileModal';
 import ResidentIDModal from './residentIDModal';
-import { fetchDashboard } from '../service/_dashboard-events';
+import { getMemberDate } from '../service/_member-events';
 import { editProfile } from '../service/_editProfile';
+import { getApartmentDate } from '../service/_apartment-events';
+import { getBuildingDate } from '../service/_master-events';
 
-import { getProfileImageUrl } from '../config/api.config';
 
 export default function ResidentDashboardScreen({ navigation, route }) {
   const [editProfileVisible, setEditProfileVisible] = useState(false)
   const [idModalVisible, setIdModalVisible] = useState(false);
 
-  const { token } = route.params ?? {};
-  const navigationParams = {
-    token
-  }
+  const { loginData } = route.params ?? {};
+  
 
-  const [dataSet, setDataSet] = useState(null);
+  const [memberData, setMemberData] = useState(null);
+  const [apartmentData, setApartmentData] = useState(null);
+  const [buildingData, setBuildingData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const navigationParams = {
+    loginData,
+    memberData,
+    apartmentData,
+    buildingData
+  }
 
   useEffect(() => {
     loadDashboard()
@@ -49,8 +57,15 @@ export default function ResidentDashboardScreen({ navigation, route }) {
     try {
       setLoading(true);
       setError(null);
-      const data = await fetchDashboard(token.access_token)
-      setDataSet(data)
+
+      const member = await getMemberDate(loginData)
+      setMemberData(member)
+
+      const apartment = await getApartmentDate(loginData ,member)
+      setApartmentData(apartment)
+
+      const building = await getBuildingDate(loginData, apartment)
+      setBuildingData(building)
 
     } catch (error) {
 
@@ -64,81 +79,78 @@ export default function ResidentDashboardScreen({ navigation, route }) {
     }
   };
 
-    const imageURL_pic = getProfileImageUrl(dataSet?.member?.profile_pic_url);
-    const imageURL_QRCode = getProfileImageUrl(dataSet?.member?.barcode_url);
-
 
   // =========================================================
   // LOADING
   // =========================================================
 
-  if (loading) {
+  // if (loading) {
 
-    return (
-      <SafeAreaView style={styles.safeArea}>
+  //   return (
+  //     <SafeAreaView style={styles.safeArea}>
 
-        <View style={styles.centerContainer}>
+  //       <View style={styles.centerContainer}>
 
-          <Text style={styles.loadingText}>
-            A carregar dados...
-          </Text>
+  //         <Text style={styles.loadingText}>
+  //           A carregar dados...
+  //         </Text>
 
-        </View>
+  //       </View>
 
-      </SafeAreaView>
-    );
+  //     </SafeAreaView>
+  //   );
 
-  }
+  // }
 
 
   // =========================================================
   // ERRO
   // =========================================================
 
-  if (error) {
+  // if (error) {
 
-    return (
-      <SafeAreaView style={styles.safeArea}>
+  //   return (
+  //     <SafeAreaView style={styles.safeArea}>
 
-        <View style={styles.centerContainer}>
+  //       <View style={styles.centerContainer}>
 
-          <Text style={styles.errorTitle}>
-            Erro ao carregar o painel
-          </Text>
+  //         <Text style={styles.errorTitle}>
+  //           Erro ao carregar o painel
+  //         </Text>
 
-          <Text style={styles.errorText}>
-            {error}
-          </Text>
+  //         <Text style={styles.errorText}>
+  //           {error}
+  //         </Text>
 
-        </View>
+  //       </View>
 
-      </SafeAreaView>
-    );
+  //     </SafeAreaView>
+  //   );
 
-  }
+  // }
 
 
   // =========================================================
   // SEM DADOS
   // =========================================================
 
-  if (!dataSet) {
+  // if (!dataSet) {
 
-    return (
-      <SafeAreaView style={styles.safeArea}>
+  //   return (
+  //     <SafeAreaView style={styles.safeArea}>
 
-        <View style={styles.centerContainer}>
+  //       <View style={styles.centerContainer}>
 
-          <Text>
-            Nenhum dado encontrado.
-          </Text>
+  //         <Text>
+  //           Nenhum dado encontrado.
+  //         </Text>
 
-        </View>
+  //       </View>
 
-      </SafeAreaView>
-    );
+  //     </SafeAreaView>
+  //   );
 
-  }
+  // }
 
   // =========================================================
   // MODALS
@@ -153,7 +165,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
 
 
   const handleSaveProfile = async (residentProfileData) => {
-    const residentData = await editProfile(token.access_token, residentProfileData)
+    const residentData = await editProfile(loginData, residentProfileData)
 }
 
   const handleOpenID = () => {
@@ -220,8 +232,13 @@ export default function ResidentDashboardScreen({ navigation, route }) {
             <View style={styles.avatarContainer}>
               <Image
                 source={{
-                  uri: imageURL_pic,
+                  uri: memberData?.profile_pic_url,
                 }}
+                // source={{
+                //         uri: memberData?.profile_pic_url.startsWith('http')
+                //           ? profile_pic_url
+                //           : `${API_CONFIG.BASE_URL}${memberData?.profile_pic_url}`,
+                //       }}
                 style={styles.avatarImage}
               />
 
@@ -232,16 +249,16 @@ export default function ResidentDashboardScreen({ navigation, route }) {
 
               <Text style={styles.residentName}>
 
-                {dataSet?.member?.name}{' '}
+                {memberData?.name}{' '}
 
-                {dataSet?.member?.surname}
+                {memberData?.surname}
 
               </Text>
 
 
               <Text style={styles.docIdText}>
 
-                BI: {dataSet?.member?.doc_id}
+                BI: {memberData?.doc_id}
 
               </Text>
 
@@ -284,7 +301,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
                 </Text>
 
                 <Text style={styles.contactValue}>
-                  {dataSet?.member?.phone}
+                  {memberData?.phone}
                 </Text>
 
               </View>
@@ -306,7 +323,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
                 </Text>
 
                 <Text style={styles.contactValue}>
-                  {dataSet?.member?.email}
+                  {memberData?.email}
                 </Text>
 
               </View>
@@ -345,7 +362,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.infoBoxValueDark}>
-                {dataSet?.apartment?.floor}
+                {apartmentData?.floor}
               </Text>
 
             </View>
@@ -358,7 +375,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.infoBoxValuePrimary}>
-                Apto: {dataSet?.apartment?.number}
+                Apto: {apartmentData?.number}
               </Text>
 
             </View>
@@ -375,13 +392,13 @@ export default function ResidentDashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.subInfoValue}>
-                {dataSet?.apartment?.type}
+                {apartmentData?.type}
               </Text>
 
             </View>
 
             <Text style={styles.descriptionText}>
-              {dataSet?.apartment?.description}
+              {apartmentData?.description}
             </Text>
 
           </View>
@@ -410,11 +427,11 @@ export default function ResidentDashboardScreen({ navigation, route }) {
           <View style={styles.buildingHeader}>
 
             <Text style={styles.buildingName}>
-              {dataSet?.building?.name}
+              {buildingData?.name}
             </Text>
 
             <Text style={styles.descriptionText}>
-              {dataSet?.building?.description}
+              {buildingData?.description}
             </Text>
 
           </View>
@@ -429,7 +446,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.valueText}>
-                {dataSet?.contact?.phone}
+                {buildingData?.['contacts'][0]?.phone}
               </Text>
 
             </View>
@@ -442,7 +459,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.valueText}>
-                {dataSet?.contact?.email}
+                {buildingData?.['contacts'][0]?.email}
               </Text>
 
             </View>
@@ -455,7 +472,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.valueText}>
-                {dataSet?.contact?.website}
+                {buildingData?.['contacts'][0]?.website}
               </Text>
 
             </View>
@@ -477,7 +494,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.infoBoxValueDark}>
-                {dataSet?.address?.province}
+                {buildingData?.['address'][0]?.province}
               </Text>
 
             </View>
@@ -490,7 +507,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.infoBoxValueDark}>
-                {dataSet?.address?.nearby_hood}
+                {buildingData?.['address'][0]?.neighborhood}
               </Text>
 
             </View>
@@ -511,9 +528,9 @@ export default function ResidentDashboardScreen({ navigation, route }) {
 
             <Text style={styles.infoBoxValueDark}>
 
-              {dataSet?.address?.avenue}{' '}
+              {buildingData?.['address'][0]?.avenue}{' ,'}
 
-              {dataSet?.address?.number}
+              {buildingData?.['address'][0]?.number}
 
             </Text>
 
@@ -592,12 +609,12 @@ export default function ResidentDashboardScreen({ navigation, route }) {
         onClose={handleCloseEditProfile}
         onSave={handleSaveProfile}
         profile={{
-          name: dataSet?.member?.name,
-          surname: dataSet?.member?.surname,
-          doc_id: dataSet?.member?.doc_id,
-          phone: dataSet?.member?.phone,
-          email: dataSet?.member?.email,
-          profile_pic_url: imageURL_pic,
+          name: memberData?.name,
+          surname: memberData?.surname,
+          doc_id: memberData?.doc_id,
+          phone: memberData?.phone,
+          email: memberData?.email,
+          profile_pic_url: memberData?.profile_pic_url,
         }}
       />
 
@@ -605,16 +622,16 @@ export default function ResidentDashboardScreen({ navigation, route }) {
         visible={idModalVisible}
         onClose={handleCloseID}
         resident={{
-          name: dataSet?.member?.name,
-          surname: dataSet?.member?.surname,
-          doc_id: dataSet?.member?.doc_id,
-          phone: dataSet?.member?.phone,
-          email: dataSet?.member?.email,
-          building_name: dataSet?.building?.name,
-          apartment: dataSet?.apartment?.number,
-          profile_pic_url: imageURL_pic,
+          name: memberData?.name,
+          surname: memberData?.surname,
+          doc_id: memberData?.doc_id,
+          phone: memberData?.phone,
+          email: memberData?.email,
+          building_name: buildingData?.name,
+          apartment: apartmentData?.number,
+          profile_pic_url: memberData?.profile_pic_url,
         }}
-        imageUri= {imageURL_QRCode}
+        imageUri= {memberData?.qrcode_url}
       />
 
     </SafeAreaView>

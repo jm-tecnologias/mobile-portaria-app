@@ -22,8 +22,8 @@ import { login } from '../service/auth';
 
 export default function LoginScreen({ navigation, route }) {
 
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState('ClientJAT');
+  const [password, setPassword] = useState('Informatico@12');
   const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async () => {
@@ -47,9 +47,10 @@ export default function LoginScreen({ navigation, route }) {
     }
 
     const data = await login(username, password)
+    // console.log('Login Data: ', data.user.member_id)
 
     navigation.replace('ResidentDashboardScreen', {
-      token: data
+      loginData: data
     });
   };
 
