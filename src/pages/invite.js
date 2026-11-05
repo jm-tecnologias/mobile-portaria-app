@@ -25,20 +25,24 @@ import {
 } from 'lucide-react-native';
 
 import ResidentIDModal from './residentIDModal';
-import { fetchDashboard } from '../service/_member-events';
+import { getMemberDate } from '../service/_member-events';
 import { createInvite } from '../service/_invite-events';
 import InviteHistory from '../components/InviteHistory';
+import { getApartmentDate } from '../service/_apartment-events';
+import { getBuildingDate } from '../service/_master-events';
 
 
 export default function InvitesScreen({ navigation, route }) {
   const [idModalVisible, setIdModalVisible] = useState(false);
-  const { loginData, memberData, apartmentData, buildingData } = route.params ?? {}
+  const { loginData } = route.params ?? {}
   const navigationParams = {
     loginData,
 
   }
 
-  const [dataSet, setDataSet] = useState(null);
+  const [memberData, setMemberData] = useState(null);
+  const [apartmentData, setApartmentData] = useState(null);
+  const [buildingData, setBuildingData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -49,17 +53,24 @@ export default function InvitesScreen({ navigation, route }) {
   const [visitorTime, setTime] = useState('');
   const [description, setDescription] = useState('');
 
-  // useEffect(() => {
-  //   loadDashboard()
-  // }, []);
+  useEffect(() => {
+    loadData()
+  }, []);
 
-  const loadDashboard = async () => {
+  const loadData = async () => {
     try {
       setLoading(true);
       setError(null);
 
-      const data = await fetchDashboard(token.access_token)
-      setDataSet(data)
+      const member = await getMemberDate(loginData)
+      setMemberData(member)
+
+      const apartment = await getApartmentDate(loginData ,member)
+      setApartmentData(apartment)
+
+      const building = await getBuildingDate(loginData, apartment)
+      setBuildingData(building)
+
     } catch (error) {
       console.error(
         'Erro ao carregar dashboard:',
@@ -77,73 +88,73 @@ export default function InvitesScreen({ navigation, route }) {
   // LOADING
   // =========================================================
 
-  // if (loading) {
+  if (loading) {
 
-  //   return (
-  //     <SafeAreaView style={styles.safeArea}>
+    return (
+      <SafeAreaView style={styles.safeArea}>
 
-  //       <View style={styles.centerContainer}>
+        <View style={styles.centerContainer}>
 
-  //         <Text style={styles.loadingText}>
-  //           A carregar dados...
-  //         </Text>
+          <Text style={styles.loadingText}>
+            A carregar dados...
+          </Text>
 
-  //       </View>
+        </View>
 
-  //     </SafeAreaView>
-  //   );
+      </SafeAreaView>
+    );
 
-  // }
+  }
 
 
   // =========================================================
   // ERRO
   // =========================================================
 
-  // if (error) {
+  if (error) {
 
-  //   return (
-  //     <SafeAreaView style={styles.safeArea}>
+    return (
+      <SafeAreaView style={styles.safeArea}>
 
-  //       <View style={styles.centerContainer}>
+        <View style={styles.centerContainer}>
 
-  //         <Text style={styles.errorTitle}>
-  //           Erro ao carregar o painel
-  //         </Text>
+          <Text style={styles.errorTitle}>
+            Erro ao carregar dados do Anfitrião, Apartamento ou Edificio...
+          </Text>
 
-  //         <Text style={styles.errorText}>
-  //           {error}
-  //         </Text>
+          <Text style={styles.errorText}>
+            {error}
+          </Text>
 
-  //       </View>
+        </View>
 
-  //     </SafeAreaView>
-  //   );
+      </SafeAreaView>
+    );
 
-  // }
+  }
 
 
   // =========================================================
   // SEM DADOS
   // =========================================================
 
-  // if (!dataSet) {
+  if (!memberData || !apartmentData || !buildingData) {
 
-  //   return (
-  //     <SafeAreaView style={styles.safeArea}>
+    return (
+      <SafeAreaView style={styles.safeArea}>
 
-  //       <View style={styles.centerContainer}>
+        <View style={styles.centerContainer}>
 
-  //         <Text>
-  //           Nenhum dado encontrado.
-  //         </Text>
+          <Text>
+            Nenhum dado encontrado sobre o Anfitrião, Apartamento ou Edificio...
+          </Text>
 
-  //       </View>
+        </View>
 
-  //     </SafeAreaView>
-  //   );
+      </SafeAreaView>
+    );
 
-  // }
+  }
 
 
   // =========================================================
@@ -330,7 +341,7 @@ export default function InvitesScreen({ navigation, route }) {
     }
 
     const conviteData = {
-      member_id: dataSet?.member?.id,
+      member_id: memberData?.id,
       name: visitorName,
       phone: visitorPhone,
       visitor_date: visitorDate,
@@ -346,7 +357,7 @@ export default function InvitesScreen({ navigation, route }) {
     );
 
     // chamar loadDashboard()
-    loadDashboard()
+    loadData()
     // Reset Fields
     setVisitorName('')
     setVisitorPhone('');
@@ -455,7 +466,7 @@ export default function InvitesScreen({ navigation, route }) {
         <View style={styles.unitBadge}>
 
           <Text style={styles.unitBadgeText}>
-            Apt {dataSet?.apartment?.number}
+            Apt {apartmentData?.number}
           </Text>
 
         </View>
@@ -670,7 +681,7 @@ export default function InvitesScreen({ navigation, route }) {
             </Text>
 
             {renderStatusBadge(
-              dataSet?.member?.visitors[0]?.status
+              memberData?.['visitors'][0]?.status
             )}
 
           </View>
@@ -679,15 +690,15 @@ export default function InvitesScreen({ navigation, route }) {
           <View style={styles.currentInviteInfo}>
 
             <Text style={styles.currentVisitorName}>
-              {dataSet?.member?.visitors[0]?.name}
+              {memberData?.['visitors'][0]?.name}
             </Text>
 
             <Text style={styles.currentVisitorMeta}>
-              Data/Hora: {dataSet?.member?.visitors[0]?.visitor_date} /
-              {dataSet?.member?.visitors[0]?.visitor_time}
+              Data/Hora: {memberData?.['visitors'][0]?.visitor_date} /
+              {memberData?.['visitors'][0]?.visitor_time}
             </Text>
             <Text style={styles.currentVisitorMeta}>
-              * {dataSet?.member?.visitors[0]?.description}
+              * {memberData?.['visitors'][0]?.description}
             </Text>
 
           </View>
@@ -762,7 +773,7 @@ export default function InvitesScreen({ navigation, route }) {
             ===================================== */}
 
         <InviteHistory
-          visitors={dataSet?.member?.visitors ?? []}
+          visitors={memberData?.['visitors'] ?? []}
           renderStatusBadge={renderStatusBadge}
         />
 

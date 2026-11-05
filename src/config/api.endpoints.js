@@ -25,7 +25,10 @@ const API_ENDPOINTS = {
   CLIENTS: {
     // REGISTER: '/client/register',
     MEMBER: {
-      GET: (id) => `/api/member/get-member/${id}?database_name=client`
+      GET: (id) => `/api/member/get-member/${id}?database_name=client`,
+      VISITOR: {
+        CREATE: '/api/visitor/create?database_name=client'
+      }
     }
   },
 };

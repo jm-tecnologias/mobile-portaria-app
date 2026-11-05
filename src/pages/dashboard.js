@@ -35,7 +35,6 @@ export default function ResidentDashboardScreen({ navigation, route }) {
 
   const { loginData } = route.params ?? {};
   
-
   const [memberData, setMemberData] = useState(null);
   const [apartmentData, setApartmentData] = useState(null);
   const [buildingData, setBuildingData] = useState(null);
@@ -44,16 +43,13 @@ export default function ResidentDashboardScreen({ navigation, route }) {
 
   const navigationParams = {
     loginData,
-    memberData,
-    apartmentData,
-    buildingData
   }
 
   useEffect(() => {
-    loadDashboard()
+    loadData()
   }, []);
 
-  const loadDashboard = async () => {
+  const loadData = async () => {
     try {
       setLoading(true);
       setError(null);
@@ -84,73 +80,73 @@ export default function ResidentDashboardScreen({ navigation, route }) {
   // LOADING
   // =========================================================
 
-  // if (loading) {
+  if (loading) {
 
-  //   return (
-  //     <SafeAreaView style={styles.safeArea}>
+    return (
+      <SafeAreaView style={styles.safeArea}>
 
-  //       <View style={styles.centerContainer}>
+        <View style={styles.centerContainer}>
 
-  //         <Text style={styles.loadingText}>
-  //           A carregar dados...
-  //         </Text>
+          <Text style={styles.loadingText}>
+            A carregar dados...
+          </Text>
 
-  //       </View>
+        </View>
 
-  //     </SafeAreaView>
-  //   );
+      </SafeAreaView>
+    );
 
-  // }
+  }
 
 
   // =========================================================
   // ERRO
   // =========================================================
 
-  // if (error) {
+  if (error) {
 
-  //   return (
-  //     <SafeAreaView style={styles.safeArea}>
+    return (
+      <SafeAreaView style={styles.safeArea}>
 
-  //       <View style={styles.centerContainer}>
+        <View style={styles.centerContainer}>
 
-  //         <Text style={styles.errorTitle}>
-  //           Erro ao carregar o painel
-  //         </Text>
+          <Text style={styles.errorTitle}>
+            Erro ao carregar dados do Anfitrião, Apartamento ou Edificio...
+          </Text>
 
-  //         <Text style={styles.errorText}>
-  //           {error}
-  //         </Text>
+          <Text style={styles.errorText}>
+            {error}
+          </Text>
 
-  //       </View>
+        </View>
 
-  //     </SafeAreaView>
-  //   );
+      </SafeAreaView>
+    );
 
-  // }
+  }
 
 
   // =========================================================
   // SEM DADOS
   // =========================================================
 
-  // if (!dataSet) {
+  if (!memberData || !apartmentData || !buildingData) {
 
-  //   return (
-  //     <SafeAreaView style={styles.safeArea}>
+    return (
+      <SafeAreaView style={styles.safeArea}>
 
-  //       <View style={styles.centerContainer}>
+        <View style={styles.centerContainer}>
 
-  //         <Text>
-  //           Nenhum dado encontrado.
-  //         </Text>
+          <Text>
+            Nenhum dado encontrado sobre o Anfitrião, Apartamento ou Edificio...
+          </Text>
 
-  //       </View>
+        </View>
 
-  //     </SafeAreaView>
-  //   );
+      </SafeAreaView>
+    );
 
-  // }
+  }
 
   // =========================================================
   // MODALS
@@ -182,12 +178,6 @@ export default function ResidentDashboardScreen({ navigation, route }) {
 
   const handleNavigateToInvites = () => {
     navigation.navigate('InvitesScreen', {
-      ...navigationParams
-    });
-  };
-
-  const handleNavigateToID = () => {
-    navigation.navigate('Identification', {
       ...navigationParams
     });
   };

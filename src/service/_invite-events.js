@@ -1,11 +1,12 @@
 import API_CONFIG from '../config/api.config';
+import API_ENDPOINTS from '../config/api.endpoints';
 
 export async function createInvite(tokenData, params) {
     const response = await fetch(
-          `${API_CONFIG.BASE_URL}/client/member/visitor/register`, {
+          `${API_CONFIG.BASE_URL}${API_ENDPOINTS.CLIENTS.MEMBER.VISITOR.CREATE}`, {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
+            'Accept': 'application/json',
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${tokenData.access_token}`,
           },
