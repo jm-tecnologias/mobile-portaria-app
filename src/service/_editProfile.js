@@ -2,7 +2,7 @@ import API_CONFIG from '../config/api.config';
 
 export async function editProfile(tokenData, params) {
     const response = await fetch(
-          `${API_CONFIG.BASE_URL}/api/member/update/${tokenData?.user?.member_id}?database_name=client`, {
+          `${API_CONFIG.BASE_URL}/api/member/update/${tokenData?.user?.member_id}?database_name=building`, {
           method: 'PATCH',
           headers: {
             'Accept': 'application/json',

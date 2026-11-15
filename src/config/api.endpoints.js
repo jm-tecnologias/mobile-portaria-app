@@ -1,7 +1,7 @@
 
 const API_ENDPOINTS = {
   AUTH: {
-    LOGIN: '/master/auth/user/login',
+    LOGIN: '/master/user/login',
   },
 
   DASHBOARD: {
@@ -25,9 +25,9 @@ const API_ENDPOINTS = {
   CLIENTS: {
     // REGISTER: '/client/register',
     MEMBER: {
-      GET: (id) => `/api/member/get-member/${id}?database_name=client`,
+      GET: (id) => `/api/member/get-member/${id}?database_name=building`,
       VISITOR: {
-        CREATE: '/api/visitor/create?database_name=client'
+        CREATE: '/api/visitor/create?database_name=building'
       }
     }
   },
