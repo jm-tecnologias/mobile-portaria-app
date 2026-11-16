@@ -14,31 +14,24 @@ import {
 
 import {
   Building2,
-  KeyRound,
-  IdCard,
   PlusCircle,
-  Link,
   Image as ImageIcon,
-  XCircle,
   Calendar,
   Clock,
 } from 'lucide-react-native';
 
-import ResidentIDModal from './residentIDModal';
 import { getMemberDate } from '../service/_member-events';
 import { createInvite } from '../service/_invite-events';
 import InviteHistory from '../components/InviteHistory';
 import { getApartmentDate } from '../service/_apartment-events';
 import { getBuildingDate } from '../service/_master-events';
+import Navbar from '../components/Navbar';
 
 
 export default function InvitesScreen({ navigation, route }) {
-  const [idModalVisible, setIdModalVisible] = useState(false);
   const { loginData } = route.params ?? {}
-  const navigationParams = {
-    loginData,
-
-  }
+  const [activeMenu, setActiveMenu] = useState('Convites');
+  
 
   const [memberData, setMemberData] = useState(null);
   const [apartmentData, setApartmentData] = useState(null);
@@ -65,7 +58,7 @@ export default function InvitesScreen({ navigation, route }) {
       const member = await getMemberDate(loginData)
       setMemberData(member)
 
-      const apartment = await getApartmentDate(loginData ,member)
+      const apartment = await getApartmentDate(loginData, member)
       setApartmentData(apartment)
 
       const building = await getBuildingDate(loginData, apartment)
@@ -157,21 +150,6 @@ export default function InvitesScreen({ navigation, route }) {
   }
 
 
-  // =========================================================
-  // MODALS
-  // =========================================================
-  const handleOpenID = () => {
-    setIdModalVisible(true);
-  };
-  const handleCloseID = () => {
-    setIdModalVisible(false);
-  };
-
-
-
-
-
-
   /*
    * Renderiza o estado do convite
    */
@@ -179,7 +157,7 @@ export default function InvitesScreen({ navigation, route }) {
 
     switch (status) {
 
-      case 'Esperando Check In':
+      case 'Esperando Check-In':
 
         return (
           <View
@@ -204,7 +182,7 @@ export default function InvitesScreen({ navigation, route }) {
         );
 
 
-      case 'Esperando Check Out':
+      case 'Esperando Check-Out':
 
         return (
           <View
@@ -668,104 +646,7 @@ export default function InvitesScreen({ navigation, route }) {
         </View>
 
 
-        {/* =====================================
-            2. CONVITE ATUAL
-            ===================================== */}
 
-        <View style={styles.card}>
-
-          <View style={styles.cardHeaderRow}>
-
-            <Text style={styles.cardSectionTitle}>
-              Convite Atual
-            </Text>
-
-            {renderStatusBadge(
-              memberData?.['visitors'][0]?.status
-            )}
-
-          </View>
-
-
-          <View style={styles.currentInviteInfo}>
-
-            <Text style={styles.currentVisitorName}>
-              {memberData?.['visitors'][0]?.name}
-            </Text>
-
-            <Text style={styles.currentVisitorMeta}>
-              Data/Hora: {memberData?.['visitors'][0]?.visitor_date} /
-              {memberData?.['visitors'][0]?.visitor_time}
-            </Text>
-            <Text style={styles.currentVisitorMeta}>
-              * {memberData?.['visitors'][0]?.description}
-            </Text>
-
-          </View>
-
-
-          {/* Botões */}
-          <View style={styles.twoColumnRow}>
-
-            {/* Partilhar Link */}
-            <TouchableOpacity
-              style={styles.secondaryButton}
-              onPress={handleShareLink}
-              activeOpacity={0.75}
-            >
-
-              <Link
-                size={13}
-                color="#1e3a8a"
-              />
-
-              <Text style={styles.secondaryButtonText}>
-                Partilhar Link
-              </Text>
-
-            </TouchableOpacity>
-
-
-            {/* Partilhar Imagem */}
-            <TouchableOpacity
-              style={styles.secondaryButton}
-              onPress={handleShareImage}
-              activeOpacity={0.75}
-            >
-
-              <ImageIcon
-                size={13}
-                color="#1e3a8a"
-              />
-
-              <Text style={styles.secondaryButtonText}>
-                Partilhar Imagem
-              </Text>
-
-            </TouchableOpacity>
-
-          </View>
-
-
-          {/* Cancelar */}
-          <TouchableOpacity
-            style={styles.cancelLinkButton}
-            onPress={handleCancelInvite}
-            activeOpacity={0.7}
-          >
-
-            <XCircle
-              size={13}
-              color="#dc2626"
-            />
-
-            <Text style={styles.cancelLinkText}>
-              Cancelar Convite
-            </Text>
-
-          </TouchableOpacity>
-
-        </View>
 
 
         {/* =====================================
@@ -783,91 +664,15 @@ export default function InvitesScreen({ navigation, route }) {
       {/* =====================================
           BOTTOM NAVIGATION
           ===================================== */}
-
-      <View style={styles.bottomNav}>
-
-        {/* Convites */}
-        <TouchableOpacity
-          style={styles.navItem}
-          activeOpacity={0.7}
-        >
-
-          <KeyRound
-            size={20}
-            color="#1e3a8a"
-            strokeWidth={2.4}
-          />
-
-          <Text
-            style={[
-              styles.navText,
-              styles.navTextActive,
-            ]}
-          >
-            Convites
-          </Text>
-
-        </TouchableOpacity>
-
-        {/* Início */}
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={goToHome}
-          activeOpacity={0.7}
-        >
-
-          <Building2
-            size={20}
-            color="#64748b"
-            strokeWidth={1.8}
-          />
-
-          <Text style={styles.navText}>
-            Início
-          </Text>
-
-        </TouchableOpacity>
-
-
-
-
-
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={handleOpenID}
-          activeOpacity={0.7}
-        >
-
-          <IdCard
-            size={30}
-            color="#64748b"
-            strokeWidth={1.8}
-          />
-
-          <Text style={styles.navText}>
-            ID
-          </Text>
-
-        </TouchableOpacity>
-
-      </View>
-      <ResidentIDModal
-        visible={idModalVisible}
-        onClose={handleCloseID}
-        resident={{
-          name: memberData?.name,
-          surname: memberData?.surname,
-          doc_id: memberData?.doc_id,
-          phone: memberData?.phone,
-          email: memberData?.email,
-          building_name: buildingData?.name,
-          apartment: apartmentData?.number,
-          profile_pic_url: memberData?.profile_pic_url,
-        }}
-        imageUri={memberData?.qrcode_url}
+      <Navbar
+        activeMenu={activeMenu}
+        onSelectMenu={setActiveMenu}
+        loginData={loginData}
+        memberData={memberData}
       />
+      
 
-    </SafeAreaView>
+    </SafeAreaView >
   );
 }
 

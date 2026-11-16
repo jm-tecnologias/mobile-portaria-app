@@ -13,37 +13,35 @@ import {
 
 import {
   Building2,
-  KeyRound,
-  User,
-  IdCard,
   Pencil,
   Phone,
   Mail,
   Home,
 } from 'lucide-react-native';
-import EditProfileModal from './editProfileModal';
-import ResidentIDModal from './residentIDModal';
+
 import { getMemberDate } from '../service/_member-events';
-import { editProfile } from '../service/_editProfile';
 import { getApartmentDate } from '../service/_apartment-events';
 import { getBuildingDate } from '../service/_master-events';
+import { editProfile } from '../service/_editProfile';
+import EditProfileModal from './modal/editProfileModal';
+import Navbar from '../components/Navbar';
 
 
-export default function ResidentDashboardScreen({ navigation, route }) {
+export default function DashboardScreen({ navigation, route }) {
   const [editProfileVisible, setEditProfileVisible] = useState(false)
-  const [idModalVisible, setIdModalVisible] = useState(false);
 
   const { loginData } = route.params ?? {};
-  
+  const [activeMenu, setActiveMenu] = useState('Início');
+
   const [memberData, setMemberData] = useState(null);
   const [apartmentData, setApartmentData] = useState(null);
   const [buildingData, setBuildingData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const navigationParams = {
-    loginData,
-  }
+  // const navigationParams = {
+  //   loginData,
+  // }
 
   useEffect(() => {
     loadData()
@@ -57,7 +55,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
       const member = await getMemberDate(loginData)
       setMemberData(member)
 
-      const apartment = await getApartmentDate(loginData ,member)
+      const apartment = await getApartmentDate(loginData, member)
       setApartmentData(apartment)
 
       const building = await getBuildingDate(loginData, apartment)
@@ -154,7 +152,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
   const handleEditProfile = () => {
     setEditProfileVisible(true)
   };
-  
+
   const handleCloseEditProfile = () => {
     setEditProfileVisible(false)
   };
@@ -162,15 +160,7 @@ export default function ResidentDashboardScreen({ navigation, route }) {
 
   const handleSaveProfile = async (residentProfileData) => {
     const residentData = await editProfile(loginData, residentProfileData)
-}
-
-  const handleOpenID = () => {
-    setIdModalVisible(true);
-  };
-  const handleCloseID = () => {
-    setIdModalVisible(false);
-  };
-
+  }
 
   // =========================================================
   // NAVEGAÇÃO
@@ -533,67 +523,15 @@ export default function ResidentDashboardScreen({ navigation, route }) {
 
       {/* NAVEGAÇÃO */}
 
-      <View style={styles.bottomNav}>
+      {/* <View style={styles.bottomNav}> */}
+      <Navbar
+        activeMenu={activeMenu}
+        onSelectMenu={setActiveMenu}
+        loginData={loginData}
+        memberData={memberData}
+      />
 
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={handleNavigateToInvites}
-          activeOpacity={0.7}
-        >
-
-          <KeyRound
-            size={20}
-            color="#64748b"
-            strokeWidth={1.8}
-          />
-
-          <Text style={styles.navText}>
-            Convites
-          </Text>
-
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.navItem}
-          activeOpacity={0.7}
-        >
-
-          <Building2
-            size={20}
-            color="#1e3a8a"
-            strokeWidth={2.4}
-          />
-
-          <Text
-            style={[
-              styles.navText,
-              styles.navTextActive,
-            ]}
-          >
-            Início
-          </Text>
-
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={handleOpenID}
-          activeOpacity={0.7}
-        >
-
-          <IdCard
-            size={30}
-            color="#64748b"
-            strokeWidth={1.8}
-          />
-
-          <Text style={styles.navText}>
-            ID
-          </Text>
-
-        </TouchableOpacity>
-
-      </View>
+      
       <EditProfileModal
         visible={editProfileVisible}
         onClose={handleCloseEditProfile}
@@ -608,21 +546,6 @@ export default function ResidentDashboardScreen({ navigation, route }) {
         }}
       />
 
-      <ResidentIDModal
-        visible={idModalVisible}
-        onClose={handleCloseID}
-        resident={{
-          name: memberData?.name,
-          surname: memberData?.surname,
-          doc_id: memberData?.doc_id,
-          phone: memberData?.phone,
-          email: memberData?.email,
-          building_name: buildingData?.name,
-          apartment: apartmentData?.number,
-          profile_pic_url: memberData?.profile_pic_url,
-        }}
-        imageUri= {memberData?.qrcode_url}
-      />
 
     </SafeAreaView>
 

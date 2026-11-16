@@ -4,9 +4,9 @@ const API_ENDPOINTS = {
     LOGIN: '/master/user/login',
   },
 
-  DASHBOARD: {
-    RESIDENT: '/client/member/dashboard/get/',
-  },
+  // DASHBOARD: {
+  //   RESIDENT: '/client/member/dashboard/get/',
+  // },
 
 
 

@@ -24,7 +24,7 @@ import {
 
 import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
-import API_CONFIG from '../config/api.config';
+import API_CONFIG from '../../config/api.config';
 
 
 // ==============================================================================

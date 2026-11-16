@@ -18,7 +18,7 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react-native';
-import { login } from '../service/auth';
+import { login } from '../service/_auth';
 
 export default function LoginScreen({ navigation, route }) {
 
@@ -49,7 +49,7 @@ export default function LoginScreen({ navigation, route }) {
     const data = await login(username, password)
     // console.log('Login Data: ', data.user.member_id)
 
-    navigation.replace('ResidentDashboardScreen', {
+    navigation.replace('Início', {
       loginData: data
     });
   };
