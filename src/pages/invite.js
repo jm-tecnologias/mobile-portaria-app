@@ -20,11 +20,11 @@ import {
   Clock,
 } from 'lucide-react-native';
 
-import { getMemberDate } from '../service/_member-events';
+import { getMember } from '../service/_member-events';
 import { createInvite } from '../service/_invite-events';
 import InviteHistory from '../components/InviteHistory';
-import { getApartmentDate } from '../service/_apartment-events';
-import { getBuildingDate } from '../service/_master-events';
+import { getApartment } from '../service/_apartment-events';
+import { getBuildingData } from '../service/_master-events';
 import Navbar from '../components/Navbar';
 
 
@@ -55,13 +55,13 @@ export default function InvitesScreen({ navigation, route }) {
       setLoading(true);
       setError(null);
 
-      const member = await getMemberDate(loginData)
+      const member = await getMember(loginData)
       setMemberData(member)
 
-      const apartment = await getApartmentDate(loginData, member)
+      const apartment = await getApartment(loginData, member)
       setApartmentData(apartment)
 
-      const building = await getBuildingDate(loginData, apartment)
+      const building = await getBuildingData(loginData, apartment)
       setBuildingData(building)
 
     } catch (error) {

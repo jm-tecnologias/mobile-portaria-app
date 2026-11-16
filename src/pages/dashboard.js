@@ -20,8 +20,8 @@ import {
 } from 'lucide-react-native';
 
 import { getMember } from '../service/_member-events';
-import { getApartmentDate } from '../service/_apartment-events';
-import { getBuildingDate } from '../service/_master-events';
+import { getApartment } from '../service/_apartment-events';
+import { getBuildingData } from '../service/_master-events';
 import { editProfile } from '../service/_editProfile';
 import EditProfileModal from './modal/editProfileModal';
 import Navbar from '../components/Navbar';
@@ -39,9 +39,6 @@ export default function DashboardScreen({ navigation, route }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // const navigationParams = {
-  //   loginData,
-  // }
 
   useEffect(() => {
     loadData()
@@ -55,10 +52,10 @@ export default function DashboardScreen({ navigation, route }) {
       const member = await getMember(loginData)
       setMemberData(member)
 
-      const apartment = await getApartmentDate(loginData, member)
+      const apartment = await getApartment(loginData, member)
       setApartmentData(apartment)
 
-      const building = await getBuildingDate(loginData, apartment)
+      const building = await getBuildingData(loginData, apartment)
       setBuildingData(building)
 
     } catch (error) {

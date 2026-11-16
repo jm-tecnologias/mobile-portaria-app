@@ -1,7 +1,7 @@
 import API_CONFIG from '../config/api.config';
 import API_ENDPOINTS from '../config/api.endpoints';
 
-export async function getApartmentDate(tokenData, data) {
+export async function getApartment(tokenData, data) {
   const response = await fetch(
      `${API_CONFIG.BASE_URL}${API_ENDPOINTS.BUILDING.APARTMENT.GET(data.apartment_id)}`,
     {

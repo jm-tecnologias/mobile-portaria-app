@@ -1,7 +1,7 @@
 import API_CONFIG from '../config/api.config';
 import API_ENDPOINTS from '../config/api.endpoints';
 
-export async function getBuildingDate(tokenData, data) {
+export async function getBuildingData(tokenData, data) {
   const response = await fetch(
      `${API_CONFIG.BASE_URL}${API_ENDPOINTS.MASTER.BUILDING.GET(data.building_id)}`,
     {
