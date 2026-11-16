@@ -19,7 +19,7 @@ import {
   Home,
 } from 'lucide-react-native';
 
-import { getMemberDate } from '../service/_member-events';
+import { getMember } from '../service/_member-events';
 import { getApartmentDate } from '../service/_apartment-events';
 import { getBuildingDate } from '../service/_master-events';
 import { editProfile } from '../service/_editProfile';
@@ -52,7 +52,7 @@ export default function DashboardScreen({ navigation, route }) {
       setLoading(true);
       setError(null);
 
-      const member = await getMemberDate(loginData)
+      const member = await getMember(loginData)
       setMemberData(member)
 
       const apartment = await getApartmentDate(loginData, member)
