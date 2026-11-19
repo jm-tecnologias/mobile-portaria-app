@@ -7,7 +7,6 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
-  SafeAreaView,
   StatusBar,
   Alert,
 } from 'react-native';
@@ -19,6 +18,7 @@ import {
   Calendar,
   Clock,
 } from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getMember } from '../service/_member-events';
 import { createInvite } from '../service/_invite-events';
@@ -645,15 +645,12 @@ export default function InvitesScreen({ navigation, route }) {
 
         </View>
 
-
-
-
-
         {/* =====================================
             3. HISTÓRICO
             ===================================== */}
 
         <InviteHistory
+          loginData={loginData}
           visitors={memberData?.['visitors'] ?? []}
           renderStatusBadge={renderStatusBadge}
         />

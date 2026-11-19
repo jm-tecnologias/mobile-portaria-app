@@ -6,7 +6,6 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   Image,
   StatusBar,
 } from 'react-native';
@@ -18,6 +17,7 @@ import {
   Mail,
   Home,
 } from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getMember } from '../service/_member-events';
 import { getApartment } from '../service/_apartment-events';
@@ -520,7 +520,6 @@ export default function DashboardScreen({ navigation, route }) {
 
       {/* NAVEGAÇÃO */}
 
-      {/* <View style={styles.bottomNav}> */}
       <Navbar
         activeMenu={activeMenu}
         onSelectMenu={setActiveMenu}
@@ -542,11 +541,7 @@ export default function DashboardScreen({ navigation, route }) {
           profile_pic_url: memberData?.profile_pic_url,
         }}
       />
-
-
     </SafeAreaView>
-
-
   );
 
 }

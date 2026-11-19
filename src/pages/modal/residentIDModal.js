@@ -13,6 +13,7 @@ import {
     User,
     CreditCard,
 } from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 
 export default function ResidentIDModal({

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Building2, KeyRound, IdCard, User } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import ResidentIDModal from '../pages/modal/residentIDModal';
@@ -44,7 +45,7 @@ export default function Navbar({ activeMenu, loginData, memberData }) {
             onPress={() => handlePress(item)}
           >
             <Icon
-              color={isActive ? '#FFFFFF' : '#94A3B8'}
+              color={isActive ? '#1e3a8a' : '#94A3B8'}
               size={isActive ? 19 : 18}
               strokeWidth={isActive ? 2.5 : 2}
             />
@@ -63,11 +64,12 @@ export default function Navbar({ activeMenu, loginData, memberData }) {
 
         <IdCard
           size={23}
-          color="#FFF"
+          color='#94A3B8'
           strokeWidth={1.8}
         />
 
-        <Text style={styles.activeMenuItemText}>
+        <Text style={{"color":'#94A3B8',fontSize: 13,
+    fontWeight: '500',}}>
           ID
         </Text>
 
@@ -94,13 +96,21 @@ export default function Navbar({ activeMenu, loginData, memberData }) {
 const styles = StyleSheet.create({
   topNavbar: {
     height: 60,
-    backgroundColor: '#051937',
+    backgroundColor: '#ffffff',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.1)',
+    borderTopWidth: 1,
+    borderTopColor: '#e2e8f0',
+
+    // ackgroundColor: '#ffffff',
+
+    // borderTopWidth: 1,
+    // borderTopColor: '#e2e8f0',
+
+    // flexDirection: 'row',
+    // alignItems: 'center',
   },
 
   menuItem: {
@@ -111,7 +121,8 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   activeMenuItem: {
-    backgroundColor: '#0284C7',
+    color: '#1e3a8a',
+    fontWeight: '700',
   },
   menuItemText: {
     color: '#94A3B8',
@@ -120,7 +131,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   activeMenuItemText: {
-        color: '#FFFFFF',
-        fontWeight: '600',
+        color: '#1e3a8a',
+        fontWeight: '700',
+        fontSize: 13,
     },
 });

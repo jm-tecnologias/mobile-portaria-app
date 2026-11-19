@@ -2,17 +2,18 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  FlatList,
+  ScrollView,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
 } from 'react-native';
 import CurrentInviteModal from '../pages/modal/currentInviteModal';
+import { cancelInvite } from '../service/_invite-events';
 
 const MAX_VISIBLE_ITEMS = 6;
 const ITEM_HEIGHT = 43;
 
 export default function InviteHistory({
+  loginData,
   visitors = [],
   renderStatusBadge,
 }) {
@@ -26,7 +27,11 @@ export default function InviteHistory({
   };
 
   const handleSave = async (inviteData) => {
+    
     try {
+      // Funcao para cancelar convite aqui
+      await cancelInvite(loginData, inviteData)
+
       setSelectedVisitor(null);
       setIsVisitorModalVisible(false);
     } catch (error) {
@@ -34,74 +39,66 @@ export default function InviteHistory({
     }
   };
 
-  const renderInvite = ({ item, index }) => {
-    const isLastItem = index === visitors.length - 1;
-
-    return (
-      <View
-        style={[
-          styles.historyItemRow,
-          !isLastItem && styles.historyItemBorder,
-        ]}
-      >
-        <TouchableOpacity
-          style={styles.touchableButton}
-          onPress={() => handleConviteForUpdate(item)}
-        >
-          <View style={styles.historyItemLeft}>
-            <Text style={styles.historyVisitorName}>
-              {item.name}
-            </Text>
-
-            <Text style={styles.historyDate}>
-              {item.visitor_date} / {item.visitor_time}
-            </Text>
-          </View>
-
-          {renderStatusBadge(item.status)}
-        </TouchableOpacity>
-      </View>
-    );
-  };
-
   return (
-    <SafeAreaView>
-      <View style={styles.card}>
-        <View style={styles.cardHeaderRow}>
-          <Text style={styles.historyTitle}>
-            HISTÓRICO DE CONVITES
-          </Text>
+    <View style={styles.card}>
+      <View style={styles.cardHeaderRow}>
+        <Text style={styles.historyTitle}>
+          HISTÓRICO DE CONVITES
+        </Text>
 
-          <Text style={styles.historyCount}>
-            {visitors.length} convites
+        <Text style={styles.historyCount}>
+          {visitors.length} convites
+        </Text>
+      </View>
+
+      {visitors.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyText}>
+            Ainda não existem convites registados.
           </Text>
         </View>
-
-        <FlatList
-          data={visitors}
-          renderItem={renderInvite}
-          keyExtractor={(item) => String(item.id)}
-          scrollEnabled={isScrollable}
-          nestedScrollEnabled={true}
-          showsVerticalScrollIndicator={isScrollable}
+      ) : (
+        <ScrollView
           style={[
             styles.historyList,
             isScrollable && styles.historyListScrollable,
           ]}
-          getItemLayout={(_, index) => ({
-            length: ITEM_HEIGHT,
-            offset: ITEM_HEIGHT * index,
-            index,
+          showsVerticalScrollIndicator={isScrollable}
+          nestedScrollEnabled={true}
+        >
+          {visitors.map((item, index) => {
+            const isLastItem = index === visitors.length - 1;
+
+            return (
+              <View
+                key={String(item.id ?? index)}
+                style={[
+                  styles.historyItemRow,
+                  !isLastItem && styles.historyItemBorder,
+                ]}
+              >
+                <TouchableOpacity
+                  style={styles.touchableButton}
+                  onPress={() => handleConviteForUpdate(item)}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.historyItemLeft}>
+                    <Text style={styles.historyVisitorName}>
+                      {item.name}
+                    </Text>
+
+                    <Text style={styles.historyDate}>
+                      {item.visitor_date} / {item.visitor_time}
+                    </Text>
+                  </View>
+
+                  {renderStatusBadge(item.status)}
+                </TouchableOpacity>
+              </View>
+            );
           })}
-          ListEmptyComponent={
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>
-                Ainda não existem convites registados.
-              </Text>
-            </View>
-          }
-        />
-      </View>
+        </ScrollView>
+      )}
 
       <CurrentInviteModal
         visible={isVisitorModalVisible}
@@ -112,7 +109,7 @@ export default function InviteHistory({
         }}
         onSave={handleSave}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 

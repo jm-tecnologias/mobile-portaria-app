@@ -22,7 +22,8 @@ const API_ENDPOINTS = {
     MEMBER: {
       GET: (id) => `/api/member/get-member/${id}?database_name=building`,
       VISITOR: {
-        CREATE: '/api/visitor/create?database_name=building'
+        CREATE: '/api/visitor/create?database_name=building',
+        CANCEL_INVITE: (id) => `/api/visitor/update/${id}?database_name=building`,
       }
     }
   },
