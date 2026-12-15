@@ -12,7 +12,7 @@ const menuItems = [
 ];
 
 
-export default function Navbar({ activeMenu, loginData, memberData }) {
+export default function Navbar({ activeMenu, loginData, packageData, }) {
   const navigation = useNavigation();
   const [idModalVisible, setIdModalVisible] = useState(false);
 
@@ -77,16 +77,16 @@ export default function Navbar({ activeMenu, loginData, memberData }) {
         visible={idModalVisible}
         onClose={handleCloseID}
         resident={{
-          name: memberData?.name,
-          surname: memberData?.surname,
-          doc_id: memberData?.doc_id,
-          phone: memberData?.phone,
-          email: memberData?.email,
-          building_name: "buildingData?.name",
-          apartment: "apartmentData?.number",
-          profile_pic_url: memberData?.profile_pic_url,
+          name: packageData?.member?.name,
+          surname: packageData?.member?.surname,
+          doc_id: packageData?.member?.doc_id,
+          phone: packageData?.member?.phone,
+          email: packageData?.member?.email,
+          building_name: packageData?.building?.name,
+          apartment: packageData?.apartment?.number,
+          profile_pic_url: packageData?.member?.profile_pic_url,
         }}
-        imageUri={memberData?.qrcode_url}
+        imageUri={packageData?.member?.qrcode_url}
       />
     </View>
   );

@@ -9,9 +9,9 @@ import {
   Modal,
   Image,
   TouchableWithoutFeedback,
-  Alert,
   ActivityIndicator,
   Platform,
+  Alert
 } from 'react-native';
 
 import {
@@ -26,6 +26,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
 import API_CONFIG from '../../config/api.config';
+import { uploadPhoto } from '../../service/_editProfile';
+import { exibirAlerta } from '../../components/alert-pop-ups';
 
 
 // ==============================================================================
@@ -35,6 +37,7 @@ import API_CONFIG from '../../config/api.config';
 export default function EditProfileModal({
   visible,
   profile,
+  loginData,
   onClose,
   onSave,
 }) {
@@ -48,7 +51,7 @@ export default function EditProfileModal({
   const [email, setEmail] = useState('');
   const [profile_pic_url, setUrlPhoto] = useState('');
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  
+
 
   useEffect(() => {
     if (profile) {
@@ -61,7 +64,7 @@ export default function EditProfileModal({
 
   const handleSave = () => {
     if (uploadingPhoto) {
-      Alert.alert(
+      exibirAlerta(
         'Aguarda',
         'Espera que o upload da fotografia termine.'
       );
@@ -82,6 +85,82 @@ export default function EditProfileModal({
 
 
 
+  // const handleChangePhoto = async () => {
+  //   setUploadingPhoto(true);
+
+  //   try {
+  //     const result = await ImagePicker.launchImageLibraryAsync({
+  //       mediaTypes: ['images'],
+  //       allowsEditing: true,
+  //       aspect: [1, 1],
+  //       quality: 0.8,
+  //     });
+
+  //     if (result.canceled || !result.assets?.length) {
+  //       return;
+  //     }
+
+  //     const asset = result.assets[0];
+
+  //     const mimeType =
+  //       asset.mimeType ||
+  //       (asset.fileName?.toLowerCase().endsWith('.png')
+  //         ? 'image/png'
+  //         : 'image/jpeg');
+
+  //     if (!['image/jpeg', 'image/png'].includes(mimeType)) {
+  //       exibirAlerta('Formato inválido', 'Selecciona JPG ou PNG.');
+  //       return;
+  //     }
+
+  //     if (asset.fileSize && asset.fileSize > 12 * 1024 * 1024) {
+  //       exibirAlerta('Imagem demasiado grande', 'A imagem não pode exceder 12 MB.')
+  //       return;
+  //     }
+
+  //     const fileName =
+  //       asset.fileName ||
+  //       `profile_${Date.now()}.${mimeType === 'image/png' ? 'png' : 'jpg'
+  //       }`;
+
+  //     const formData = new FormData();
+
+  //     if (Platform.OS === 'web') {
+  //       const imageResponse = await fetch(asset.uri);
+
+  //       if (!imageResponse.ok) {
+  //         throw new Error('Não foi possível ler a imagem seleccionada.');
+  //       }
+
+  //       const imageBlob = await imageResponse.blob();
+
+  //       const imageFile = new globalThis.File(
+  //         [imageBlob],
+  //         fileName,
+  //         { type: mimeType }
+  //       );
+
+  //       formData.append('file', imageFile);
+  //     } else {
+  //       // Android / iOS: utilizar o ficheiro do Expo.
+  //       const imageFile = new File(asset.uri);
+
+  //       formData.append('file', imageFile, fileName);
+  //     }
+  //     console.log("FORM: ", formData)
+  //     const data = await uploadPhoto(loginData, formData)
+  //     setUrlPhoto(data.url);
+
+  //     exibirAlerta('Sucesso', 'Fotografia carregada. Guarda as alterações para actualizar o perfil.')
+
+  //   } catch (error) {
+  //     console.error('Erro no upload:', error);
+  //     exibirAlerta('Erro no upload', error.message || 'Não foi possível enviar a fotografia.')
+
+  //   } finally {
+  //     setUploadingPhoto(false);
+  //   }
+  // };
   const handleChangePhoto = async () => {
     setUploadingPhoto(true);
 
@@ -147,7 +226,7 @@ export default function EditProfileModal({
 
         formData.append('file', imageFile, fileName);
       }
-// ============= Criacar funcao no service _editProfile.js ==================
+      // ============= Criacar funcao no service _editProfile.js ==================
       const response = await fetch(
         `${API_CONFIG.BASE_URL}/api/member/images/upload?database_name=client`,
         {
@@ -184,7 +263,8 @@ export default function EditProfileModal({
           'O servidor não devolveu o URL da fotografia.'
         );
       }
-// =============================================
+      // =============================================
+      
       setUrlPhoto(data.url);
 
       Alert.alert(
@@ -201,7 +281,7 @@ export default function EditProfileModal({
     } finally {
       setUploadingPhoto(false);
     }
-  };
+  }
 
 
 
@@ -260,7 +340,6 @@ export default function EditProfileModal({
               {/* FOTO DE PERFIL */}
               <View style={styles.photoUploadRow}>
                 <View style={styles.photoContainer}>
-
 
                   {profile.profile_pic_url ? (
                     <Image

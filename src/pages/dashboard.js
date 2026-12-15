@@ -25,17 +25,16 @@ import { getBuildingData } from '../service/_master-events';
 import { editProfile } from '../service/_editProfile';
 import EditProfileModal from './modal/editProfileModal';
 import Navbar from '../components/Navbar';
+import { exibirAlerta } from '../components/alert-pop-ups';
 
 
-export default function DashboardScreen({ navigation, route }) {
+export default function DashboardScreen({ route }) {
   const [editProfileVisible, setEditProfileVisible] = useState(false)
 
   const { loginData } = route.params ?? {};
   const [activeMenu, setActiveMenu] = useState('Início');
 
-  const [memberData, setMemberData] = useState(null);
-  const [apartmentData, setApartmentData] = useState(null);
-  const [buildingData, setBuildingData] = useState(null);
+  const [packageData, setPackageData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -50,13 +49,14 @@ export default function DashboardScreen({ navigation, route }) {
       setError(null);
 
       const member = await getMember(loginData)
-      setMemberData(member)
-
       const apartment = await getApartment(loginData, member)
-      setApartmentData(apartment)
-
       const building = await getBuildingData(loginData, apartment)
-      setBuildingData(building)
+
+      setPackageData({
+        member: member,
+        apartment: apartment,
+        building:building
+      })
 
     } catch (error) {
 
@@ -125,7 +125,7 @@ export default function DashboardScreen({ navigation, route }) {
   // SEM DADOS
   // =========================================================
 
-  if (!memberData || !apartmentData || !buildingData) {
+  if (!packageData?.member || !packageData?.apartment || !packageData?.building) {
 
     return (
       <SafeAreaView style={styles.safeArea}>
@@ -156,18 +156,9 @@ export default function DashboardScreen({ navigation, route }) {
 
 
   const handleSaveProfile = async (residentProfileData) => {
-    const residentData = await editProfile(loginData, residentProfileData)
+    await editProfile(loginData, residentProfileData)
+    exibirAlerta('Confirmação ☻', 'Dados actualizados com sucesso.')
   }
-
-  // =========================================================
-  // NAVEGAÇÃO
-  // =========================================================
-
-  const handleNavigateToInvites = () => {
-    navigation.navigate('InvitesScreen', {
-      ...navigationParams
-    });
-  };
 
 
   // =========================================================
@@ -209,7 +200,7 @@ export default function DashboardScreen({ navigation, route }) {
             <View style={styles.avatarContainer}>
               <Image
                 source={{
-                  uri: memberData?.profile_pic_url,
+                  uri: packageData?.member?.profile_pic_url,
                 }}
                 // source={{
                 //         uri: memberData?.profile_pic_url.startsWith('http')
@@ -226,16 +217,16 @@ export default function DashboardScreen({ navigation, route }) {
 
               <Text style={styles.residentName}>
 
-                {memberData?.name}{' '}
+                {packageData?.member?.name}{' '}
 
-                {memberData?.surname}
+                {packageData?.member?.surname}
 
               </Text>
 
 
               <Text style={styles.docIdText}>
 
-                BI: {memberData?.doc_id}
+                BI: {packageData?.member?.doc_id}
 
               </Text>
 
@@ -278,7 +269,7 @@ export default function DashboardScreen({ navigation, route }) {
                 </Text>
 
                 <Text style={styles.contactValue}>
-                  {memberData?.phone}
+                  {packageData?.member?.phone}
                 </Text>
 
               </View>
@@ -300,7 +291,7 @@ export default function DashboardScreen({ navigation, route }) {
                 </Text>
 
                 <Text style={styles.contactValue}>
-                  {memberData?.email}
+                  {packageData?.member?.email}
                 </Text>
 
               </View>
@@ -339,7 +330,7 @@ export default function DashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.infoBoxValueDark}>
-                {apartmentData?.floor}
+                {packageData?.apartment?.floor}
               </Text>
 
             </View>
@@ -352,7 +343,7 @@ export default function DashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.infoBoxValuePrimary}>
-                Apto: {apartmentData?.number}
+                Apto: {packageData?.apartment?.number}
               </Text>
 
             </View>
@@ -369,13 +360,13 @@ export default function DashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.subInfoValue}>
-                {apartmentData?.type}
+                {packageData?.apartment?.type}
               </Text>
 
             </View>
 
             <Text style={styles.descriptionText}>
-              {apartmentData?.description}
+              {packageData?.apartment?.description}
             </Text>
 
           </View>
@@ -404,11 +395,11 @@ export default function DashboardScreen({ navigation, route }) {
           <View style={styles.buildingHeader}>
 
             <Text style={styles.buildingName}>
-              {buildingData?.name}
+              {packageData?.building?.name}
             </Text>
 
             <Text style={styles.descriptionText}>
-              {buildingData?.description}
+              {packageData?.building?.description}
             </Text>
 
           </View>
@@ -423,7 +414,7 @@ export default function DashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.valueText}>
-                {buildingData?.['contacts'][0]?.phone}
+                {packageData?.building?.['contacts'][0]?.phone}
               </Text>
 
             </View>
@@ -436,7 +427,7 @@ export default function DashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.valueText}>
-                {buildingData?.['contacts'][0]?.email}
+                {packageData?.building?.['contacts'][0]?.email}
               </Text>
 
             </View>
@@ -449,7 +440,7 @@ export default function DashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.valueText}>
-                {buildingData?.['contacts'][0]?.website}
+                {packageData?.building?.['contacts'][0]?.website}
               </Text>
 
             </View>
@@ -471,7 +462,7 @@ export default function DashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.infoBoxValueDark}>
-                {buildingData?.['address'][0]?.province}
+                {packageData?.building?.address?.province}
               </Text>
 
             </View>
@@ -484,7 +475,7 @@ export default function DashboardScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.infoBoxValueDark}>
-                {buildingData?.['address'][0]?.neighborhood}
+                {packageData?.building?.address?.neighborhood}
               </Text>
 
             </View>
@@ -505,9 +496,9 @@ export default function DashboardScreen({ navigation, route }) {
 
             <Text style={styles.infoBoxValueDark}>
 
-              {buildingData?.['address'][0]?.avenue}{' ,'}
+              {packageData?.building?.address?.avenue}{' ,'}
 
-              {buildingData?.['address'][0]?.number}
+              {packageData?.building?.address?.number}
 
             </Text>
 
@@ -524,7 +515,7 @@ export default function DashboardScreen({ navigation, route }) {
         activeMenu={activeMenu}
         onSelectMenu={setActiveMenu}
         loginData={loginData}
-        memberData={memberData}
+        packageData={packageData}
       />
 
       
@@ -532,14 +523,16 @@ export default function DashboardScreen({ navigation, route }) {
         visible={editProfileVisible}
         onClose={handleCloseEditProfile}
         onSave={handleSaveProfile}
+        // profile={packageData?.member}
         profile={{
-          name: memberData?.name,
-          surname: memberData?.surname,
-          doc_id: memberData?.doc_id,
-          phone: memberData?.phone,
-          email: memberData?.email,
-          profile_pic_url: memberData?.profile_pic_url,
+          name: packageData?.member?.name,
+          surname: packageData?.member?.surname,
+          doc_id: packageData?.member?.doc_id,
+          phone: packageData?.member?.phone,
+          email: packageData?.member?.email,
+          profile_pic_url: packageData?.member?.profile_pic_url,
         }}
+        loginData={loginData}
       />
     </SafeAreaView>
   );

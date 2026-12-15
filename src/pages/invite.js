@@ -26,6 +26,7 @@ import InviteHistory from '../components/InviteHistory';
 import { getApartment } from '../service/_apartment-events';
 import { getBuildingData } from '../service/_master-events';
 import Navbar from '../components/Navbar';
+import { exibirAlerta } from '../components/alert-pop-ups';
 
 
 export default function InvitesScreen({ navigation, route }) {
@@ -33,9 +34,8 @@ export default function InvitesScreen({ navigation, route }) {
   const [activeMenu, setActiveMenu] = useState('Convites');
   
 
-  const [memberData, setMemberData] = useState(null);
-  const [apartmentData, setApartmentData] = useState(null);
-  const [buildingData, setBuildingData] = useState(null);
+
+  const [packageData, setPackageData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -56,13 +56,14 @@ export default function InvitesScreen({ navigation, route }) {
       setError(null);
 
       const member = await getMember(loginData)
-      setMemberData(member)
-
       const apartment = await getApartment(loginData, member)
-      setApartmentData(apartment)
-
       const building = await getBuildingData(loginData, apartment)
-      setBuildingData(building)
+
+      setPackageData({
+        member: member,
+        apartment: apartment,
+        building:building
+      })
 
     } catch (error) {
       console.error(
@@ -131,7 +132,7 @@ export default function InvitesScreen({ navigation, route }) {
   // SEM DADOS
   // =========================================================
 
-  if (!memberData || !apartmentData || !buildingData) {
+  if (!packageData?.member || !packageData?.apartment || !packageData?.building) {
 
     return (
       <SafeAreaView style={styles.safeArea}>
@@ -295,31 +296,27 @@ export default function InvitesScreen({ navigation, route }) {
   const handleCreateInvite = async () => {
 
     if (!visitorName.trim()) {
-      Alert.alert(
-        'Atenção',
-        'Introduza o nome do visitante.'
-      );
+      exibirAlerta('Atenção ☻', 'Introduza o nome do visitante.')
       return;
     }
 
     if (!visitorDate.trim()) {
-      Alert.alert(
-        'Atenção',
-        'Introduza a data da visita.'
-      );
+      exibirAlerta('Atenção ☻', 'Introduza a data da visita.')
       return;
     }
 
     if (!visitorTime.trim()) {
-      Alert.alert(
-        'Atenção',
-        'Introduza a hora da visita.'
-      );
+      exibirAlerta('Atenção ☻', 'Introduza a hora da visita.')
+      return;
+    }
+
+    if (!visitorPhone.trim()) {
+      exibirAlerta('Atenção ☻', 'Introduza o contacto do visitante.')
       return;
     }
 
     const conviteData = {
-      member_id: memberData?.id,
+      member_id: packageData?.member?.id,
       name: visitorName,
       phone: visitorPhone,
       visitor_date: visitorDate,
@@ -327,12 +324,8 @@ export default function InvitesScreen({ navigation, route }) {
       description: description
     }
 
-    const data = createInvite(loginData, conviteData)
-
-    Alert.alert(
-      'Convite Emitido',
-      `Convite criado para ${visitorName}.`
-    );
+    await createInvite(loginData, conviteData)
+    exibirAlerta('Convite Emitido', `Convite criado para ${visitorName}.`)
 
     // chamar loadDashboard()
     loadData()
@@ -344,71 +337,6 @@ export default function InvitesScreen({ navigation, route }) {
     setDescription('');
   };
 
-
-  /*
-   * Partilhar link
-   */
-  const handleShareLink = () => {
-
-    Alert.alert(
-      'Partilhar Link',
-      'A funcionalidade de partilha do link será implementada.'
-    );
-  };
-
-
-  /*
-   * Partilhar imagem
-   */
-  const handleShareImage = () => {
-
-    Alert.alert(
-      'Partilhar Imagem',
-      'A funcionalidade de partilha da imagem será implementada.'
-    );
-  };
-
-
-  /*
-   * Cancelar convite
-   */
-  const handleCancelInvite = () => {
-
-    Alert.alert(
-      'Cancelar Convite',
-      'Tem certeza de que deseja cancelar este convite?',
-      [
-        {
-          text: 'Não',
-          style: 'cancel',
-        },
-        {
-          text: 'Sim, cancelar',
-          style: 'destructive',
-          onPress: () => {
-
-            Alert.alert(
-              'Convite Cancelado',
-              'O convite foi cancelado com sucesso.'
-            );
-
-          },
-        },
-      ]
-    );
-  };
-
-
-
-  /*
-   * Navegação
-   */
-  const goToHome = () => {
-
-    navigation.navigate('ResidentDashboardScreen', {
-      ...navigationParams
-    });
-  };
 
   return (
 
@@ -444,7 +372,7 @@ export default function InvitesScreen({ navigation, route }) {
         <View style={styles.unitBadge}>
 
           <Text style={styles.unitBadgeText}>
-            Apt {apartmentData?.number}
+            Apt {packageData?.apartment?.number}
           </Text>
 
         </View>
@@ -651,7 +579,7 @@ export default function InvitesScreen({ navigation, route }) {
 
         <InviteHistory
           loginData={loginData}
-          visitors={memberData?.['visitors'] ?? []}
+          visitors={packageData?.member?.['visitors'] ?? []}
           renderStatusBadge={renderStatusBadge}
         />
 
@@ -665,7 +593,7 @@ export default function InvitesScreen({ navigation, route }) {
         activeMenu={activeMenu}
         onSelectMenu={setActiveMenu}
         loginData={loginData}
-        memberData={memberData}
+        packageData={packageData}
       />
       
 
